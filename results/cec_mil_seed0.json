@@ -1,0 +1,121 @@
+{
+  "settings": {
+    "datasets": [
+      "ucf",
+      "xd"
+    ],
+    "seeds": [
+      0
+    ],
+    "epochs": 15,
+    "batch_size": 32,
+    "T": 4096,
+    "k": 8,
+    "d": 8,
+    "slots": 8,
+    "d_model": 128,
+    "topk": 1024,
+    "conv_kernel": 31,
+    "lr": 0.001,
+    "n_teacher": 800,
+    "teacher_tag": null,
+    "teacher_w1": 0.0,
+    "teacher_w2": 1.5,
+    "teacher_tau": 2.0,
+    "teacher_alpha": 0.5,
+    "teacher_smooth": 5,
+    "full_smooth": 5,
+    "video_lambda": 1.0,
+    "cf_lambda": 0.1,
+    "event_lambda": 0.2,
+    "fourier_lambda": 0.2,
+    "fourier_strength": 0.2,
+    "group_lambda": 0.1,
+    "grl_lambda": 0.5,
+    "use_cf": true,
+    "use_fourier": true,
+    "use_group": true,
+    "use_grl": true,
+    "ablate": [
+      "no_cf",
+      "no_fourier"
+    ],
+    "out_name": "cec_mil_seed0.json",
+    "device": "cuda",
+    "seed": 0
+  },
+  "results": {
+    "ucf": {
+      "0": {
+        "seeds": {
+          "0": {
+            "full_metrics": {
+              "auc1": 0.8824,
+              "ap1": 0.3333,
+              "auc2": 0.8824,
+              "ap2": 0.3333
+            },
+            "event_scale": 0.1269
+          }
+        },
+        "ablations": {
+          "no_cf": {
+            "full_metrics": {
+              "auc1": 0.8826,
+              "ap1": 0.336,
+              "auc2": 0.8826,
+              "ap2": 0.336
+            },
+            "event_scale": 0.151
+          },
+          "no_fourier": {
+            "full_metrics": {
+              "auc1": 0.8823,
+              "ap1": 0.3322,
+              "auc2": 0.8823,
+              "ap2": 0.3322
+            },
+            "event_scale": 0.1272
+          }
+        },
+        "seconds": 355.6
+      }
+    },
+    "xd": {
+      "0": {
+        "seeds": {
+          "0": {
+            "full_metrics": {
+              "auc1": 0.9474,
+              "ap1": 0.8499,
+              "auc2": 0.9474,
+              "ap2": 0.8499
+            },
+            "event_scale": -0.0694
+          }
+        },
+        "ablations": {
+          "no_cf": {
+            "full_metrics": {
+              "auc1": 0.9475,
+              "ap1": 0.8499,
+              "auc2": 0.9475,
+              "ap2": 0.8499
+            },
+            "event_scale": -0.0905
+          },
+          "no_fourier": {
+            "full_metrics": {
+              "auc1": 0.9474,
+              "ap1": 0.8499,
+              "auc2": 0.9474,
+              "ap2": 0.8499
+            },
+            "event_scale": -0.0698
+          }
+        },
+        "seconds": 501.9
+      }
+    }
+  }
+}

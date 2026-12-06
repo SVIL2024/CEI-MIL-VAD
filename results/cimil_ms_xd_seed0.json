@@ -1,0 +1,89 @@
+{
+  "settings": {
+    "datasets": [
+      "xd"
+    ],
+    "seeds": [
+      0
+    ],
+    "epochs": 15,
+    "batch_size": 32,
+    "T": 4096,
+    "arch": "conv",
+    "conv_kernel": 31,
+    "multi_scale": true,
+    "k": 8,
+    "topk": 1024,
+    "lr": 0.001,
+    "video_lambda": 1.0,
+    "frame_lambda": 0.1,
+    "cf_lambda": 0.1,
+    "temp_bce_lambda": 0.0,
+    "delta_center_lambda": 1.0,
+    "inv_lambda": 0.2,
+    "temp_lambda": 0.2,
+    "temp_margin": 0.05,
+    "group_lambda": 0.1,
+    "grl_lambda": 0.5,
+    "ablate": [
+      "full"
+    ],
+    "teacher_input": true,
+    "residual_calib": true,
+    "residual_gate": false,
+    "bag_offset": false,
+    "bag_offset_lambda": 0.001,
+    "delta_lambda": 0.0,
+    "n_teacher": 800,
+    "teacher_w1": 0.0,
+    "teacher_w2": 1.5,
+    "teacher_tau": 2.0,
+    "teacher_alpha": 0.5,
+    "teacher_smooth": 5,
+    "teacher_tag": "cbsms",
+    "teacher_tag_train": null,
+    "out_name": "cimil_ms_xd_seed0.json",
+    "stress": false,
+    "eval_full": true,
+    "full_smooth": 5,
+    "quick": false,
+    "device": "cuda"
+  },
+  "results": {
+    "xd": {
+      "scene_probe": {
+        "raw": 0.975,
+        "deconfounded": 0.3417
+      },
+      "seeds": {
+        "0": {
+          "metrics": {
+            "auc1": 0.9477,
+            "ap1": 0.8492,
+            "auc2": 0.9477,
+            "ap2": 0.8492
+          },
+          "best_train_loss": 1.81828,
+          "full_metrics": {
+            "auc1": 0.9478,
+            "ap1": 0.8499,
+            "auc2": 0.9478,
+            "ap2": 0.8499
+          }
+        }
+      },
+      "ablations": {},
+      "full_teacher": {
+        "auc1": 0.9483,
+        "ap1": 0.8508,
+        "auc2": 0.9483,
+        "ap2": 0.8508
+      },
+      "mean": 0.8492,
+      "std": 0.0,
+      "full_mean": 0.8499,
+      "full_std": 0.0,
+      "seconds": 294.6
+    }
+  }
+}

@@ -1,0 +1,475 @@
+{
+  "settings": {
+    "datasets": [
+      "xd"
+    ],
+    "seeds": [
+      0
+    ],
+    "variants": [
+      "full",
+      "no_hv",
+      "no_cf"
+    ],
+    "epochs": 15,
+    "bg_epochs": 5,
+    "bg_kernel": 31,
+    "bg_batch": 8,
+    "bg_lr": 0.001,
+    "bg_mix": 1.0,
+    "batch_size": 32,
+    "T": 4096,
+    "k": 8,
+    "d": 8,
+    "n_events": 4,
+    "d_model": 128,
+    "topk": 1024,
+    "conv_kernel": 31,
+    "lr": 0.001,
+    "n_teacher": 800,
+    "teacher_tag": null,
+    "teacher_w1": 0.0,
+    "teacher_w2": 1.5,
+    "teacher_tau": 2.0,
+    "teacher_alpha": 0.5,
+    "teacher_smooth": 5,
+    "full_smooth": 5,
+    "video_lambda": 1.0,
+    "frame_lambda": 0.1,
+    "cf_lambda": 0.1,
+    "delta_lambda": 0.0,
+    "delta_center_lambda": 1.0,
+    "inv_lambda": 0.2,
+    "temp_lambda": 0.2,
+    "temp_bce_lambda": 0.0,
+    "temp_margin": 0.05,
+    "group_lambda": 0.1,
+    "grl_lambda": 0.5,
+    "alpha_lambda": 0.5,
+    "event_lambda": 0.2,
+    "bootstrap": 1000,
+    "bootstrap_seed": 2027,
+    "out_name": "bg_hv_cei_results.json",
+    "resume": true,
+    "device": "cuda",
+    "seed": 0
+  },
+  "results": {
+    "ucf": {
+      "0": {
+        "seconds": 597.0,
+        "metrics": {
+          "teacher": {
+            "auc1": 0.8805,
+            "ap1": 0.3144
+          },
+          "full": {
+            "auc1": 0.883,
+            "ap1": 0.3318
+          },
+          "no_hv": {
+            "auc1": 0.8835,
+            "ap1": 0.3405
+          },
+          "no_cf": {
+            "auc1": 0.8827,
+            "ap1": 0.3256
+          }
+        },
+        "event_scale": {
+          "teacher": 0.0,
+          "full": 0.2714,
+          "no_hv": 0.2668,
+          "no_cf": 0.297
+        },
+        "event_metrics": {
+          "teacher": {
+            "prevalence": {
+              "policy": "prevalence",
+              "iou_threshold": 0.5,
+              "gt_events": 156,
+              "predicted_events": 295,
+              "matched_events": 39,
+              "event_precision": 0.1322,
+              "event_recall": 0.25,
+              "event_f1": 0.1729,
+              "mean_matched_iou": 0.7615,
+              "fragmentation_ratio": 1.891
+            },
+            "fixed05": {
+              "policy": "fixed05",
+              "iou_threshold": 0.5,
+              "gt_events": 156,
+              "predicted_events": 191,
+              "matched_events": 20,
+              "event_precision": 0.1047,
+              "event_recall": 0.1282,
+              "event_f1": 0.1153,
+              "mean_matched_iou": 0.6538,
+              "fragmentation_ratio": 1.2244
+            },
+            "prevalence_iou03": {
+              "policy": "prevalence",
+              "iou_threshold": 0.3,
+              "gt_events": 156,
+              "predicted_events": 295,
+              "matched_events": 64,
+              "event_precision": 0.2169,
+              "event_recall": 0.4103,
+              "event_f1": 0.2838,
+              "mean_matched_iou": 0.6159,
+              "fragmentation_ratio": 1.891
+            }
+          },
+          "full": {
+            "prevalence": {
+              "policy": "prevalence",
+              "iou_threshold": 0.5,
+              "gt_events": 156,
+              "predicted_events": 266,
+              "matched_events": 40,
+              "event_precision": 0.1504,
+              "event_recall": 0.2564,
+              "event_f1": 0.1896,
+              "mean_matched_iou": 0.7728,
+              "fragmentation_ratio": 1.7051
+            },
+            "fixed05": {
+              "policy": "fixed05",
+              "iou_threshold": 0.5,
+              "gt_events": 156,
+              "predicted_events": 193,
+              "matched_events": 21,
+              "event_precision": 0.1088,
+              "event_recall": 0.1346,
+              "event_f1": 0.1203,
+              "mean_matched_iou": 0.6585,
+              "fragmentation_ratio": 1.2372
+            },
+            "prevalence_iou03": {
+              "policy": "prevalence",
+              "iou_threshold": 0.3,
+              "gt_events": 156,
+              "predicted_events": 266,
+              "matched_events": 62,
+              "event_precision": 0.2331,
+              "event_recall": 0.3974,
+              "event_f1": 0.2938,
+              "mean_matched_iou": 0.6395,
+              "fragmentation_ratio": 1.7051
+            }
+          },
+          "no_hv": {
+            "prevalence": {
+              "policy": "prevalence",
+              "iou_threshold": 0.5,
+              "gt_events": 156,
+              "predicted_events": 269,
+              "matched_events": 40,
+              "event_precision": 0.1487,
+              "event_recall": 0.2564,
+              "event_f1": 0.1882,
+              "mean_matched_iou": 0.768,
+              "fragmentation_ratio": 1.7244
+            },
+            "fixed05": {
+              "policy": "fixed05",
+              "iou_threshold": 0.5,
+              "gt_events": 156,
+              "predicted_events": 192,
+              "matched_events": 20,
+              "event_precision": 0.1042,
+              "event_recall": 0.1282,
+              "event_f1": 0.1149,
+              "mean_matched_iou": 0.6543,
+              "fragmentation_ratio": 1.2308
+            },
+            "prevalence_iou03": {
+              "policy": "prevalence",
+              "iou_threshold": 0.3,
+              "gt_events": 156,
+              "predicted_events": 269,
+              "matched_events": 61,
+              "event_precision": 0.2268,
+              "event_recall": 0.391,
+              "event_f1": 0.2871,
+              "mean_matched_iou": 0.6398,
+              "fragmentation_ratio": 1.7244
+            }
+          },
+          "no_cf": {
+            "prevalence": {
+              "policy": "prevalence",
+              "iou_threshold": 0.5,
+              "gt_events": 156,
+              "predicted_events": 271,
+              "matched_events": 39,
+              "event_precision": 0.1439,
+              "event_recall": 0.25,
+              "event_f1": 0.1827,
+              "mean_matched_iou": 0.7886,
+              "fragmentation_ratio": 1.7372
+            },
+            "fixed05": {
+              "policy": "fixed05",
+              "iou_threshold": 0.5,
+              "gt_events": 156,
+              "predicted_events": 194,
+              "matched_events": 21,
+              "event_precision": 0.1082,
+              "event_recall": 0.1346,
+              "event_f1": 0.12,
+              "mean_matched_iou": 0.6569,
+              "fragmentation_ratio": 1.2436
+            },
+            "prevalence_iou03": {
+              "policy": "prevalence",
+              "iou_threshold": 0.3,
+              "gt_events": 156,
+              "predicted_events": 271,
+              "matched_events": 64,
+              "event_precision": 0.2362,
+              "event_recall": 0.4103,
+              "event_f1": 0.2998,
+              "mean_matched_iou": 0.6344,
+              "fragmentation_ratio": 1.7372
+            }
+          }
+        },
+        "scores_file": "E:\\program\\CausalVAD\\results\\bg_hv_scores_ucf_seed0.npz",
+        "bg_scale": 12.4686,
+        "bg_residual_norm": 0.080202,
+        "paired_video_bootstrap": {
+          "full_vs_no_hv": {
+            "n_boot": 1000,
+            "mean_delta": -0.0005,
+            "ci95_low": -0.0012,
+            "ci95_high": -4e-05,
+            "p_delta_gt_zero": 0.016,
+            "two_sided_bootstrap_p": 0.032,
+            "bootstrap_a_mean": 0.88043,
+            "bootstrap_b_mean": 0.88093
+          },
+          "full_vs_no_cf": {
+            "n_boot": 1000,
+            "mean_delta": 0.00037,
+            "ci95_low": -0.00013,
+            "ci95_high": 0.00106,
+            "p_delta_gt_zero": 0.921,
+            "two_sided_bootstrap_p": 0.158,
+            "bootstrap_a_mean": 0.88043,
+            "bootstrap_b_mean": 0.88006
+          }
+        }
+      }
+    },
+    "xd": {
+      "0": {
+        "seconds": 710.5,
+        "metrics": {
+          "teacher": {
+            "auc1": 0.9482,
+            "ap1": 0.8513
+          },
+          "full": {
+            "auc1": 0.9479,
+            "ap1": 0.8506
+          },
+          "no_hv": {
+            "auc1": 0.9481,
+            "ap1": 0.851
+          },
+          "no_cf": {
+            "auc1": 0.9479,
+            "ap1": 0.8506
+          }
+        },
+        "event_scale": {
+          "teacher": 0.0,
+          "full": 0.2564,
+          "no_hv": 0.2577,
+          "no_cf": 0.2595
+        },
+        "event_metrics": {
+          "teacher": {
+            "prevalence": {
+              "policy": "prevalence",
+              "iou_threshold": 0.5,
+              "gt_events": 1221,
+              "predicted_events": 1002,
+              "matched_events": 389,
+              "event_precision": 0.3882,
+              "event_recall": 0.3186,
+              "event_f1": 0.35,
+              "mean_matched_iou": 0.7826,
+              "fragmentation_ratio": 0.8206
+            },
+            "fixed05": {
+              "policy": "fixed05",
+              "iou_threshold": 0.5,
+              "gt_events": 1221,
+              "predicted_events": 582,
+              "matched_events": 158,
+              "event_precision": 0.2715,
+              "event_recall": 0.1294,
+              "event_f1": 0.1753,
+              "mean_matched_iou": 0.8076,
+              "fragmentation_ratio": 0.4767
+            },
+            "prevalence_iou03": {
+              "policy": "prevalence",
+              "iou_threshold": 0.3,
+              "gt_events": 1221,
+              "predicted_events": 1002,
+              "matched_events": 531,
+              "event_precision": 0.5299,
+              "event_recall": 0.4349,
+              "event_f1": 0.4777,
+              "mean_matched_iou": 0.6813,
+              "fragmentation_ratio": 0.8206
+            }
+          },
+          "full": {
+            "prevalence": {
+              "policy": "prevalence",
+              "iou_threshold": 0.5,
+              "gt_events": 1221,
+              "predicted_events": 981,
+              "matched_events": 383,
+              "event_precision": 0.3904,
+              "event_recall": 0.3137,
+              "event_f1": 0.3479,
+              "mean_matched_iou": 0.7888,
+              "fragmentation_ratio": 0.8034
+            },
+            "fixed05": {
+              "policy": "fixed05",
+              "iou_threshold": 0.5,
+              "gt_events": 1221,
+              "predicted_events": 587,
+              "matched_events": 161,
+              "event_precision": 0.2743,
+              "event_recall": 0.1319,
+              "event_f1": 0.1781,
+              "mean_matched_iou": 0.8004,
+              "fragmentation_ratio": 0.4808
+            },
+            "prevalence_iou03": {
+              "policy": "prevalence",
+              "iou_threshold": 0.3,
+              "gt_events": 1221,
+              "predicted_events": 981,
+              "matched_events": 531,
+              "event_precision": 0.5413,
+              "event_recall": 0.4349,
+              "event_f1": 0.4823,
+              "mean_matched_iou": 0.6819,
+              "fragmentation_ratio": 0.8034
+            }
+          },
+          "no_hv": {
+            "prevalence": {
+              "policy": "prevalence",
+              "iou_threshold": 0.5,
+              "gt_events": 1221,
+              "predicted_events": 977,
+              "matched_events": 386,
+              "event_precision": 0.3951,
+              "event_recall": 0.3161,
+              "event_f1": 0.3512,
+              "mean_matched_iou": 0.7857,
+              "fragmentation_ratio": 0.8002
+            },
+            "fixed05": {
+              "policy": "fixed05",
+              "iou_threshold": 0.5,
+              "gt_events": 1221,
+              "predicted_events": 584,
+              "matched_events": 160,
+              "event_precision": 0.274,
+              "event_recall": 0.131,
+              "event_f1": 0.1773,
+              "mean_matched_iou": 0.7977,
+              "fragmentation_ratio": 0.4783
+            },
+            "prevalence_iou03": {
+              "policy": "prevalence",
+              "iou_threshold": 0.3,
+              "gt_events": 1221,
+              "predicted_events": 977,
+              "matched_events": 528,
+              "event_precision": 0.5404,
+              "event_recall": 0.4324,
+              "event_f1": 0.4804,
+              "mean_matched_iou": 0.6837,
+              "fragmentation_ratio": 0.8002
+            }
+          },
+          "no_cf": {
+            "prevalence": {
+              "policy": "prevalence",
+              "iou_threshold": 0.5,
+              "gt_events": 1221,
+              "predicted_events": 985,
+              "matched_events": 380,
+              "event_precision": 0.3858,
+              "event_recall": 0.3112,
+              "event_f1": 0.3445,
+              "mean_matched_iou": 0.7862,
+              "fragmentation_ratio": 0.8067
+            },
+            "fixed05": {
+              "policy": "fixed05",
+              "iou_threshold": 0.5,
+              "gt_events": 1221,
+              "predicted_events": 585,
+              "matched_events": 159,
+              "event_precision": 0.2718,
+              "event_recall": 0.1302,
+              "event_f1": 0.1761,
+              "mean_matched_iou": 0.8041,
+              "fragmentation_ratio": 0.4791
+            },
+            "prevalence_iou03": {
+              "policy": "prevalence",
+              "iou_threshold": 0.3,
+              "gt_events": 1221,
+              "predicted_events": 985,
+              "matched_events": 525,
+              "event_precision": 0.533,
+              "event_recall": 0.43,
+              "event_f1": 0.476,
+              "mean_matched_iou": 0.6819,
+              "fragmentation_ratio": 0.8067
+            }
+          }
+        },
+        "scores_file": "E:\\program\\CausalVAD\\results\\bg_hv_scores_xd_seed0.npz",
+        "bg_scale": 8.4524,
+        "bg_residual_norm": 0.118309,
+        "paired_video_bootstrap": {
+          "full_vs_no_hv": {
+            "n_boot": 1000,
+            "mean_delta": -0.00038,
+            "ci95_low": -0.00066,
+            "ci95_high": -0.00013,
+            "p_delta_gt_zero": 0.002,
+            "two_sided_bootstrap_p": 0.004,
+            "bootstrap_a_mean": 0.85017,
+            "bootstrap_b_mean": 0.85056
+          },
+          "full_vs_no_cf": {
+            "n_boot": 1000,
+            "mean_delta": 8e-05,
+            "ci95_low": -0.0001,
+            "ci95_high": 0.00025,
+            "p_delta_gt_zero": 0.824,
+            "two_sided_bootstrap_p": 0.352,
+            "bootstrap_a_mean": 0.85017,
+            "bootstrap_b_mean": 0.8501
+          }
+        }
+      }
+    }
+  }
+}

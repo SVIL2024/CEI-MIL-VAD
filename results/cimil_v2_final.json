@@ -1,0 +1,248 @@
+{
+  "settings": {
+    "datasets": [
+      "ucf",
+      "xd"
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "epochs": 15,
+    "batch_size": 32,
+    "T": 4096,
+    "arch": "linear",
+    "k": 8,
+    "topk": 1024,
+    "lr": 0.001,
+    "video_lambda": 1.0,
+    "frame_lambda": 0.1,
+    "cf_lambda": 0.1,
+    "temp_bce_lambda": 0.0,
+    "delta_center_lambda": 1.0,
+    "inv_lambda": 0.2,
+    "temp_lambda": 0.2,
+    "temp_margin": 0.05,
+    "group_lambda": 0.1,
+    "grl_lambda": 0.5,
+    "ablate": [
+      "full",
+      "raw",
+      "no_cf",
+      "no_grl",
+      "no_group",
+      "no_temp",
+      "no_resid"
+    ],
+    "teacher_input": true,
+    "residual_calib": true,
+    "residual_gate": false,
+    "delta_lambda": 0.01,
+    "n_teacher": 800,
+    "out_name": "cimil_v2_final.json",
+    "stress": true,
+    "quick": false,
+    "device": "cuda"
+  },
+  "results": {
+    "ucf": {
+      "scene_probe": {
+        "raw": 0.925,
+        "deconfounded": 0.5917
+      },
+      "seeds": {
+        "0": {
+          "metrics": {
+            "auc1": 0.8691,
+            "ap1": 0.309,
+            "auc2": 0.8691,
+            "ap2": 0.309
+          },
+          "best_train_loss": 1.51079
+        },
+        "1": {
+          "metrics": {
+            "auc1": 0.8692,
+            "ap1": 0.3099,
+            "auc2": 0.8692,
+            "ap2": 0.3099
+          },
+          "best_train_loss": 1.52023
+        },
+        "2": {
+          "metrics": {
+            "auc1": 0.8692,
+            "ap1": 0.3135,
+            "auc2": 0.8692,
+            "ap2": 0.3135
+          },
+          "best_train_loss": 1.5205
+        }
+      },
+      "ablations": {
+        "raw": {
+          "metrics": {
+            "auc1": 0.8699,
+            "ap1": 0.3212,
+            "auc2": 0.8699,
+            "ap2": 0.3212
+          },
+          "best_train_loss": 0.08097
+        },
+        "no_cf": {
+          "metrics": {
+            "auc1": 0.869,
+            "ap1": 0.3112,
+            "auc2": 0.869,
+            "ap2": 0.3112
+          },
+          "best_train_loss": 1.49314
+        },
+        "no_grl": {
+          "metrics": {
+            "auc1": 0.8695,
+            "ap1": 0.3161,
+            "auc2": 0.8695,
+            "ap2": 0.3161
+          },
+          "best_train_loss": 0.10501
+        },
+        "no_group": {
+          "metrics": {
+            "auc1": 0.8691,
+            "ap1": 0.3092,
+            "auc2": 0.8691,
+            "ap2": 0.3092
+          },
+          "best_train_loss": 1.50957
+        },
+        "no_temp": {
+          "metrics": {
+            "auc1": 0.8688,
+            "ap1": 0.3082,
+            "auc2": 0.8688,
+            "ap2": 0.3082
+          },
+          "best_train_loss": 1.50518
+        },
+        "no_resid": {
+          "metrics": {
+            "auc1": 0.8696,
+            "ap1": 0.3122,
+            "auc2": 0.8696,
+            "ap2": 0.3122
+          },
+          "best_train_loss": 1.42146
+        }
+      },
+      "mean": 0.8692,
+      "std": 0.0,
+      "stress": {
+        "0.1": 0.8691,
+        "0.2": 0.8691,
+        "0.4": 0.8691
+      },
+      "seconds": 1019.0
+    },
+    "xd": {
+      "scene_probe": {
+        "raw": 0.975,
+        "deconfounded": 0.3417
+      },
+      "seeds": {
+        "0": {
+          "metrics": {
+            "auc1": 0.9468,
+            "ap1": 0.8441,
+            "auc2": 0.9468,
+            "ap2": 0.8441
+          },
+          "best_train_loss": 1.72369
+        },
+        "1": {
+          "metrics": {
+            "auc1": 0.9467,
+            "ap1": 0.8423,
+            "auc2": 0.9467,
+            "ap2": 0.8423
+          },
+          "best_train_loss": 1.72831
+        },
+        "2": {
+          "metrics": {
+            "auc1": 0.9467,
+            "ap1": 0.8428,
+            "auc2": 0.9467,
+            "ap2": 0.8428
+          },
+          "best_train_loss": 1.71645
+        }
+      },
+      "ablations": {
+        "raw": {
+          "metrics": {
+            "auc1": 0.9465,
+            "ap1": 0.8416,
+            "auc2": 0.9465,
+            "ap2": 0.8416
+          },
+          "best_train_loss": 0.13092
+        },
+        "no_cf": {
+          "metrics": {
+            "auc1": 0.9468,
+            "ap1": 0.8436,
+            "auc2": 0.9468,
+            "ap2": 0.8436
+          },
+          "best_train_loss": 1.70307
+        },
+        "no_grl": {
+          "metrics": {
+            "auc1": 0.9468,
+            "ap1": 0.8429,
+            "auc2": 0.9468,
+            "ap2": 0.8429
+          },
+          "best_train_loss": 0.15661
+        },
+        "no_group": {
+          "metrics": {
+            "auc1": 0.9468,
+            "ap1": 0.8441,
+            "auc2": 0.9468,
+            "ap2": 0.8441
+          },
+          "best_train_loss": 1.72177
+        },
+        "no_temp": {
+          "metrics": {
+            "auc1": 0.9468,
+            "ap1": 0.8439,
+            "auc2": 0.9468,
+            "ap2": 0.8439
+          },
+          "best_train_loss": 1.71796
+        },
+        "no_resid": {
+          "metrics": {
+            "auc1": 0.9468,
+            "ap1": 0.844,
+            "auc2": 0.9468,
+            "ap2": 0.844
+          },
+          "best_train_loss": 1.67098
+        }
+      },
+      "mean": 0.8431,
+      "std": 0.0008,
+      "stress": {
+        "0.1": 0.8441,
+        "0.2": 0.8441,
+        "0.4": 0.8441
+      },
+      "seconds": 1227.0
+    }
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "settings": {
+    "datasets": [
+      "ucf",
+      "xd"
+    ],
+    "seeds": [
+      0
+    ],
+    "modes": [
+      "mask",
+      "zero"
+    ],
+    "epochs": 15,
+    "batch_size": 32,
+    "T": 4096,
+    "k": 8,
+    "d": 8,
+    "n_events": 4,
+    "d_model": 128,
+    "topk": 1024,
+    "conv_kernel": 31,
+    "lr": 0.001,
+    "n_teacher": 800,
+    "teacher_tag": null,
+    "teacher_w1": 0.0,
+    "teacher_w2": 1.5,
+    "teacher_tau": 2.0,
+    "teacher_alpha": 0.5,
+    "teacher_smooth": 5,
+    "full_smooth": 5,
+    "video_lambda": 1.0,
+    "frame_lambda": 0.1,
+    "cf_lambda": 0.1,
+    "delta_lambda": 0.0,
+    "delta_center_lambda": 1.0,
+    "inv_lambda": 0.2,
+    "temp_lambda": 0.2,
+    "temp_bce_lambda": 0.0,
+    "temp_margin": 0.05,
+    "group_lambda": 0.1,
+    "grl_lambda": 0.5,
+    "alpha_lambda": 0.5,
+    "event_lambda": 0.2,
+    "out_name": "cei_label_anchor_results.json",
+    "resume": false,
+    "device": "cuda",
+    "seed": 0
+  },
+  "results": {
+    "ucf": {
+      "0": {
+        "mask": {
+          "metrics": {
+            "auc1": 0.8832,
+            "ap1": 0.3374
+          },
+          "event_f1": {
+            "policy": "prevalence",
+            "iou_threshold": 0.5,
+            "gt_events": 156,
+            "predicted_events": 264,
+            "matched_events": 39,
+            "event_precision": 0.1477,
+            "event_recall": 0.25,
+            "event_f1": 0.1857,
+            "mean_matched_iou": 0.7819,
+            "fragmentation_ratio": 1.6923
+          },
+          "event_scale": 0.2663,
+          "scores_file": "E:\\program\\CausalVAD\\results\\cei_label_anchor_mask_ucf_seed0.npz"
+        },
+        "zero": {
+          "metrics": {
+            "auc1": 0.884,
+            "ap1": 0.3539
+          },
+          "event_f1": {
+            "policy": "prevalence",
+            "iou_threshold": 0.5,
+            "gt_events": 156,
+            "predicted_events": 260,
+            "matched_events": 41,
+            "event_precision": 0.1577,
+            "event_recall": 0.2628,
+            "event_f1": 0.1971,
+            "mean_matched_iou": 0.7631,
+            "fragmentation_ratio": 1.6667
+          },
+          "event_scale": 0.2705,
+          "scores_file": "E:\\program\\CausalVAD\\results\\cei_label_anchor_zero_ucf_seed0.npz"
+        }
+      }
+    },
+    "xd": {
+      "0": {
+        "mask": {
+          "metrics": {
+            "auc1": 0.9482,
+            "ap1": 0.8514
+          },
+          "event_f1": {
+            "policy": "prevalence",
+            "iou_threshold": 0.5,
+            "gt_events": 1221,
+            "predicted_events": 957,
+            "matched_events": 381,
+            "event_precision": 0.3981,
+            "event_recall": 0.312,
+            "event_f1": 0.3499,
+            "mean_matched_iou": 0.7862,
+            "fragmentation_ratio": 0.7838
+          },
+          "event_scale": 0.2107,
+          "scores_file": "E:\\program\\CausalVAD\\results\\cei_label_anchor_mask_xd_seed0.npz"
+        },
+        "zero": {
+          "metrics": {
+            "auc1": 0.9482,
+            "ap1": 0.8513
+          },
+          "event_f1": {
+            "policy": "prevalence",
+            "iou_threshold": 0.5,
+            "gt_events": 1221,
+            "predicted_events": 990,
+            "matched_events": 385,
+            "event_precision": 0.3889,
+            "event_recall": 0.3153,
+            "event_f1": 0.3483,
+            "mean_matched_iou": 0.785,
+            "fragmentation_ratio": 0.8108
+          },
+          "event_scale": 0.2378,
+          "scores_file": "E:\\program\\CausalVAD\\results\\cei_label_anchor_zero_xd_seed0.npz"
+        }
+      }
+    }
+  }
+}

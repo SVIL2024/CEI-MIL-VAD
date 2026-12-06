@@ -1,0 +1,202 @@
+{
+  "settings": {
+    "datasets": [
+      "ucf",
+      "xd"
+    ],
+    "seeds": [
+      0
+    ],
+    "epochs": 15,
+    "batch_size": 32,
+    "T": 4096,
+    "k": 8,
+    "d": 8,
+    "topk": 1024,
+    "arch": "conv",
+    "conv_kernel": 31,
+    "teacher_input": true,
+    "residual_calib": true,
+    "residual_gate": false,
+    "bag_offset": false,
+    "bag_offset_lambda": 0.001,
+    "lr": 0.001,
+    "n_teacher": 800,
+    "teacher_tag": null,
+    "teacher_w1": 0.0,
+    "teacher_w2": 1.5,
+    "teacher_tau": 2.0,
+    "teacher_alpha": 0.5,
+    "teacher_smooth": 5,
+    "full_smooth": 5,
+    "frame_lambda": 0.1,
+    "video_lambda": 1.0,
+    "cf_lambda": 0.1,
+    "temp_bce_lambda": 0.0,
+    "delta_lambda": 0.0,
+    "delta_center_lambda": 1.0,
+    "inv_lambda": 0.2,
+    "temp_lambda": 0.2,
+    "temp_margin": 0.05,
+    "group_lambda": 0.1,
+    "grl_lambda": 0.5,
+    "no_lambda": 0.5,
+    "n_segments": 16,
+    "replace_video": true,
+    "no_cf_lambda": 0.5,
+    "no_inv_lambda": 0.2,
+    "ablate": [
+      "no_noisy",
+      "no_cf"
+    ],
+    "out_name": "cimil_no4_seed0.json",
+    "device": "cuda",
+    "seed": 0
+  },
+  "results": {
+    "ucf": {
+      "0": {
+        "seeds": {
+          "0": {
+            "metrics": {
+              "auc1": 0.873,
+              "ap1": 0.3457,
+              "auc2": 0.873,
+              "ap2": 0.3457
+            },
+            "full_metrics": {
+              "auc1": 0.8825,
+              "ap1": 0.3456,
+              "auc2": 0.8825,
+              "ap2": 0.3456
+            },
+            "cf_full_metrics": {
+              "auc1": 0.8804,
+              "ap1": 0.3266,
+              "auc2": 0.8804,
+              "ap2": 0.3266
+            },
+            "cf_drop": 0.0021
+          }
+        },
+        "ablations": {
+          "no_noisy": {
+            "metrics": {
+              "auc1": 0.8749,
+              "ap1": 0.3732,
+              "auc2": 0.8749,
+              "ap2": 0.3732
+            },
+            "full_metrics": {
+              "auc1": 0.8837,
+              "ap1": 0.3541,
+              "auc2": 0.8837,
+              "ap2": 0.3541
+            },
+            "cf_full_metrics": {
+              "auc1": 0.8814,
+              "ap1": 0.3548,
+              "auc2": 0.8814,
+              "ap2": 0.3548
+            },
+            "cf_drop": 0.0023
+          },
+          "no_cf": {
+            "metrics": {
+              "auc1": 0.8692,
+              "ap1": 0.3054,
+              "auc2": 0.8692,
+              "ap2": 0.3054
+            },
+            "full_metrics": {
+              "auc1": 0.8803,
+              "ap1": 0.3107,
+              "auc2": 0.8803,
+              "ap2": 0.3107
+            },
+            "cf_full_metrics": {
+              "auc1": 0.8813,
+              "ap1": 0.3171,
+              "auc2": 0.8813,
+              "ap2": 0.3171
+            },
+            "cf_drop": -0.001
+          }
+        },
+        "seconds": 385.5
+      }
+    },
+    "xd": {
+      "0": {
+        "seeds": {
+          "0": {
+            "metrics": {
+              "auc1": 0.9482,
+              "ap1": 0.8515,
+              "auc2": 0.9482,
+              "ap2": 0.8515
+            },
+            "full_metrics": {
+              "auc1": 0.9475,
+              "ap1": 0.85,
+              "auc2": 0.9475,
+              "ap2": 0.85
+            },
+            "cf_full_metrics": {
+              "auc1": 0.9474,
+              "ap1": 0.8499,
+              "auc2": 0.9474,
+              "ap2": 0.8499
+            },
+            "cf_drop": 0.0001
+          }
+        },
+        "ablations": {
+          "no_noisy": {
+            "metrics": {
+              "auc1": 0.9479,
+              "ap1": 0.8506,
+              "auc2": 0.9479,
+              "ap2": 0.8506
+            },
+            "full_metrics": {
+              "auc1": 0.9472,
+              "ap1": 0.8493,
+              "auc2": 0.9472,
+              "ap2": 0.8493
+            },
+            "cf_full_metrics": {
+              "auc1": 0.9472,
+              "ap1": 0.8492,
+              "auc2": 0.9472,
+              "ap2": 0.8492
+            },
+            "cf_drop": 0.0001
+          },
+          "no_cf": {
+            "metrics": {
+              "auc1": 0.9482,
+              "ap1": 0.8517,
+              "auc2": 0.9482,
+              "ap2": 0.8517
+            },
+            "full_metrics": {
+              "auc1": 0.9475,
+              "ap1": 0.8503,
+              "auc2": 0.9475,
+              "ap2": 0.8503
+            },
+            "cf_full_metrics": {
+              "auc1": 0.9475,
+              "ap1": 0.8502,
+              "auc2": 0.9475,
+              "ap2": 0.8502
+            },
+            "cf_drop": 0.0001
+          }
+        },
+        "seconds": 587.6
+      }
+    }
+  }
+}

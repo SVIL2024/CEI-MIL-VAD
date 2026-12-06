@@ -1,0 +1,181 @@
+{
+  "settings": {
+    "datasets": [
+      "ucf",
+      "xd"
+    ],
+    "seeds": [
+      1,
+      2
+    ],
+    "epochs": 3,
+    "batch_size": 32,
+    "T": 4096,
+    "k": 8,
+    "d": 8,
+    "d_model": 128,
+    "conv_kernel": 31,
+    "lr": 0.0005,
+    "n_train": 800,
+    "teacher_input": true,
+    "teacher_tag": null,
+    "teacher_smooth": 5,
+    "cf_lambda": 1.0,
+    "cons_lambda": 0.2,
+    "group_lambda": 0.1,
+    "grl_lambda": 0.5,
+    "ablate": [
+      "no_cf",
+      "topk"
+    ],
+    "out_name": "cn_mil_seeds12.json",
+    "device": "cuda",
+    "seed": 2
+  },
+  "results": {
+    "ucf": {
+      "1": {
+        "scene_probe": {
+          "raw": 0.95,
+          "deconfounded": 0.525
+        },
+        "seeds": {
+          "1": {
+            "metrics": {
+              "auc1": 0.8707,
+              "ap1": 0.3209,
+              "auc2": 0.8707,
+              "ap2": 0.3209
+            }
+          }
+        },
+        "ablations": {
+          "no_cf": {
+            "metrics": {
+              "auc1": 0.8707,
+              "ap1": 0.3131,
+              "auc2": 0.8707,
+              "ap2": 0.3131
+            }
+          },
+          "topk": {
+            "metrics": {
+              "auc1": 0.8651,
+              "ap1": 0.304,
+              "auc2": 0.8651,
+              "ap2": 0.304
+            }
+          }
+        },
+        "seconds": 152.1
+      },
+      "2": {
+        "scene_probe": {
+          "raw": 0.8333,
+          "deconfounded": 0.5
+        },
+        "seeds": {
+          "2": {
+            "metrics": {
+              "auc1": 0.8693,
+              "ap1": 0.3108,
+              "auc2": 0.8693,
+              "ap2": 0.3108
+            }
+          }
+        },
+        "ablations": {
+          "no_cf": {
+            "metrics": {
+              "auc1": 0.8718,
+              "ap1": 0.342,
+              "auc2": 0.8718,
+              "ap2": 0.342
+            }
+          },
+          "topk": {
+            "metrics": {
+              "auc1": 0.8656,
+              "ap1": 0.302,
+              "auc2": 0.8656,
+              "ap2": 0.302
+            }
+          }
+        },
+        "seconds": 156.8
+      }
+    },
+    "xd": {
+      "1": {
+        "scene_probe": {
+          "raw": 0.9333,
+          "deconfounded": 0.325
+        },
+        "seeds": {
+          "1": {
+            "metrics": {
+              "auc1": 0.9472,
+              "ap1": 0.8504,
+              "auc2": 0.9472,
+              "ap2": 0.8504
+            }
+          }
+        },
+        "ablations": {
+          "no_cf": {
+            "metrics": {
+              "auc1": 0.9476,
+              "ap1": 0.8507,
+              "auc2": 0.9476,
+              "ap2": 0.8507
+            }
+          },
+          "topk": {
+            "metrics": {
+              "auc1": 0.9392,
+              "ap1": 0.8193,
+              "auc2": 0.9392,
+              "ap2": 0.8193
+            }
+          }
+        },
+        "seconds": 275.0
+      },
+      "2": {
+        "scene_probe": {
+          "raw": 0.9417,
+          "deconfounded": 0.3333
+        },
+        "seeds": {
+          "2": {
+            "metrics": {
+              "auc1": 0.9477,
+              "ap1": 0.8507,
+              "auc2": 0.9477,
+              "ap2": 0.8507
+            }
+          }
+        },
+        "ablations": {
+          "no_cf": {
+            "metrics": {
+              "auc1": 0.9478,
+              "ap1": 0.8503,
+              "auc2": 0.9478,
+              "ap2": 0.8503
+            }
+          },
+          "topk": {
+            "metrics": {
+              "auc1": 0.9377,
+              "ap1": 0.8104,
+              "auc2": 0.9377,
+              "ap2": 0.8104
+            }
+          }
+        },
+        "seconds": 262.7
+      }
+    }
+  }
+}

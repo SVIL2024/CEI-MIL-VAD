@@ -1,0 +1,242 @@
+{
+  "settings": {
+    "datasets": [
+      "ucf"
+    ],
+    "seeds": [
+      0
+    ],
+    "variants": [
+      "random_anchor"
+    ],
+    "epochs": 1,
+    "batch_size": 32,
+    "T": 4096,
+    "k": 8,
+    "d": 8,
+    "n_events": 4,
+    "d_model": 128,
+    "topk": 1024,
+    "conv_kernel": 31,
+    "lr": 0.001,
+    "n_teacher": 800,
+    "teacher_tag": null,
+    "teacher_w1": 0.0,
+    "teacher_w2": 1.5,
+    "teacher_tau": 2.0,
+    "teacher_alpha": 0.5,
+    "teacher_smooth": 5,
+    "full_smooth": 5,
+    "video_lambda": 1.0,
+    "frame_lambda": 0.1,
+    "cf_lambda": 0.1,
+    "delta_lambda": 0.0,
+    "delta_center_lambda": 1.0,
+    "inv_lambda": 0.2,
+    "temp_lambda": 0.2,
+    "temp_bce_lambda": 0.0,
+    "temp_margin": 0.05,
+    "group_lambda": 0.1,
+    "grl_lambda": 0.5,
+    "alpha_lambda": 0.5,
+    "event_lambda": 0.2,
+    "bootstrap": 10,
+    "bootstrap_seed": 2026,
+    "out_name": "supplemental_smoke.json",
+    "device": "cuda",
+    "seed": 0
+  },
+  "published_clip_sota": {
+    "source": "VadCLIP, arXiv:2308.11681v3, Tables 1-2; all methods use the same released CLIP features.",
+    "results": {
+      "ucf": {
+        "Sultani et al. + CLIP": 0.8414,
+        "RTFM + CLIP": 0.8566,
+        "DMU + CLIP": 0.8675,
+        "UMIL + CLIP": 0.8675,
+        "CLIP-TSA": 0.8758,
+        "VadCLIP": 0.8802
+      },
+      "xd": {
+        "Sultani et al. + CLIP": 0.7518,
+        "RTFM + CLIP": 0.7827,
+        "DMU + CLIP": 0.8241,
+        "CLIP-TSA": 0.8217,
+        "VadCLIP": 0.8451
+      }
+    }
+  },
+  "results": {
+    "ucf": {
+      "0": {
+        "seconds": 84.1,
+        "metrics": {
+          "teacher": {
+            "auc1": 0.8805,
+            "ap1": 0.3144
+          },
+          "random_anchor": {
+            "auc1": 0.8819,
+            "ap1": 0.3306
+          }
+        },
+        "event_scale": {
+          "teacher": 0.0,
+          "random_anchor": 0.3023
+        },
+        "event_metrics": {
+          "teacher": {
+            "prevalence": {
+              "policy": "prevalence",
+              "iou_threshold": 0.5,
+              "gt_events": 156,
+              "predicted_events": 295,
+              "matched_events": 39,
+              "event_precision": 0.1322,
+              "event_recall": 0.25,
+              "event_f1": 0.1729,
+              "mean_matched_iou": 0.7615,
+              "fragmentation_ratio": 1.891
+            },
+            "fixed05": {
+              "policy": "fixed05",
+              "iou_threshold": 0.5,
+              "gt_events": 156,
+              "predicted_events": 191,
+              "matched_events": 20,
+              "event_precision": 0.1047,
+              "event_recall": 0.1282,
+              "event_f1": 0.1153,
+              "mean_matched_iou": 0.6538,
+              "fragmentation_ratio": 1.2244
+            },
+            "prevalence_iou03": {
+              "policy": "prevalence",
+              "iou_threshold": 0.3,
+              "gt_events": 156,
+              "predicted_events": 295,
+              "matched_events": 64,
+              "event_precision": 0.2169,
+              "event_recall": 0.4103,
+              "event_f1": 0.2838,
+              "mean_matched_iou": 0.6159,
+              "fragmentation_ratio": 1.891
+            }
+          },
+          "random_anchor": {
+            "prevalence": {
+              "policy": "prevalence",
+              "iou_threshold": 0.5,
+              "gt_events": 156,
+              "predicted_events": 268,
+              "matched_events": 40,
+              "event_precision": 0.1493,
+              "event_recall": 0.2564,
+              "event_f1": 0.1887,
+              "mean_matched_iou": 0.7769,
+              "fragmentation_ratio": 1.7179
+            },
+            "fixed05": {
+              "policy": "fixed05",
+              "iou_threshold": 0.5,
+              "gt_events": 156,
+              "predicted_events": 193,
+              "matched_events": 21,
+              "event_precision": 0.1088,
+              "event_recall": 0.1346,
+              "event_f1": 0.1203,
+              "mean_matched_iou": 0.6582,
+              "fragmentation_ratio": 1.2372
+            },
+            "prevalence_iou03": {
+              "policy": "prevalence",
+              "iou_threshold": 0.3,
+              "gt_events": 156,
+              "predicted_events": 268,
+              "matched_events": 61,
+              "event_precision": 0.2276,
+              "event_recall": 0.391,
+              "event_f1": 0.2877,
+              "mean_matched_iou": 0.6444,
+              "fragmentation_ratio": 1.7179
+            }
+          }
+        },
+        "calibration_controls": {
+          "temperature": {
+            "0.5": {
+              "auc1": 0.8805,
+              "ap1": 0.3144
+            },
+            "0.75": {
+              "auc1": 0.8805,
+              "ap1": 0.3144
+            },
+            "1": {
+              "auc1": 0.8805,
+              "ap1": 0.3144
+            },
+            "1.5": {
+              "auc1": 0.8805,
+              "ap1": 0.3144
+            },
+            "2": {
+              "auc1": 0.8805,
+              "ap1": 0.3144
+            },
+            "3": {
+              "auc1": 0.8805,
+              "ap1": 0.3144
+            }
+          },
+          "smoothing": {
+            "w1": {
+              "auc1": 0.8805,
+              "ap1": 0.3144
+            },
+            "w5": {
+              "auc1": 0.8807,
+              "ap1": 0.3141
+            },
+            "w11": {
+              "auc1": 0.8799,
+              "ap1": 0.3099
+            },
+            "w21": {
+              "auc1": 0.8669,
+              "ap1": 0.289
+            },
+            "w41": {
+              "auc1": 0.8402,
+              "ap1": 0.2436
+            }
+          },
+          "oracle_best_temperature": "0.5",
+          "oracle_best_smoothing": "w5",
+          "oracle_best_temperature_value": 0.8805,
+          "oracle_best_smoothing_value": 0.8807
+        },
+        "scores_file": "E:\\program\\CausalVAD\\results\\supplemental_scores_ucf_seed0.npz",
+        "seed_level_tests": {
+          "no_event": {
+            "n_seeds": 3,
+            "wins": 3,
+            "mean_delta": 0.00113,
+            "sign_test_p": 0.25,
+            "paired_t_p": 0.2394,
+            "wilcoxon_p": 0.25
+          },
+          "no_cf": {
+            "n_seeds": 3,
+            "wins": 3,
+            "mean_delta": 0.0009,
+            "sign_test_p": 0.25,
+            "paired_t_p": 0.0121,
+            "wilcoxon_p": 0.25
+          }
+        },
+        "paired_video_bootstrap": {}
+      }
+    }
+  }
+}

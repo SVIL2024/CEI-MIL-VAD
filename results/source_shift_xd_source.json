@@ -1,0 +1,128 @@
+{
+  "settings": {
+    "n_test_sources": 40,
+    "n_train": 800,
+    "seed": 0,
+    "variants": [
+      "full",
+      "no_cf",
+      "no_grl",
+      "no_resid",
+      "raw"
+    ],
+    "source_strata": true,
+    "train_sources": 8,
+    "bag_offset": false,
+    "bag_offset_lambda": 0.001,
+    "standalone": false,
+    "device": "cuda"
+  },
+  "held_sources": [
+    "Bad.Boys.1995",
+    "Black.Hawk.Down.2001",
+    "Brick.Mansions.2014",
+    "Bullet.in.the.Head.1990",
+    "Casino.Royale.2006",
+    "City.Of.Men.2007",
+    "City.of.God.2002",
+    "Deadpool.2.2018",
+    "Death.Proof.2007",
+    "Fast.Five.2011",
+    "Fast.Furious.6.2013",
+    "Fury.2014",
+    "God.Bless.America.2011",
+    "GoldenEye.1995",
+    "IP.Man.2.2010",
+    "Ip.Man.2008",
+    "Jason.Bourne.2016",
+    "Kill.Bill.Vol.1.2003",
+    "Kingsman.The.Secret.Service.2014",
+    "Lord.of.War",
+    "Mission.Impossible.Ghost.Protocol.2011",
+    "Mission.Impossible.II.2000",
+    "Mission.Impossible.V.Rogue.Nation.2015",
+    "New.Kids.Turbo.2010",
+    "Operation.Red.Sea.2018",
+    "Quantum.Of.Solace.2008",
+    "Salt.2010",
+    "Saving.Private.Ryan.1998",
+    "Shoot.Em.Up.2007",
+    "Skyfall.2012",
+    "Spectre.2015",
+    "Taken.2.UNRATED.EXTENDED.2012",
+    "Taken.3.2014",
+    "The.Bourne.Identity.2002",
+    "The.Bourne.Ultimatum.2007",
+    "The.Hurt.Locker.2008",
+    "Yellow.Sea.2010",
+    "Young.And.Dangerous.I.1996",
+    "Young.And.Dangerous.IV.1997",
+    "wangted.2008"
+  ],
+  "n_test_videos": 215,
+  "results": {
+    "teacher_matched": {
+      "auc": 0.8929,
+      "ap": 0.6775
+    },
+    "teacher_full": {
+      "auc": 0.8929,
+      "ap": 0.6796
+    },
+    "full": {
+      "matched": {
+        "auc": 0.8929,
+        "ap": 0.6784
+      },
+      "full": {
+        "auc": 0.8929,
+        "ap": 0.6795
+      },
+      "seconds": 32.5
+    },
+    "no_cf": {
+      "matched": {
+        "auc": 0.8929,
+        "ap": 0.6784
+      },
+      "full": {
+        "auc": 0.8929,
+        "ap": 0.6795
+      },
+      "seconds": 19.4
+    },
+    "no_grl": {
+      "matched": {
+        "auc": 0.8938,
+        "ap": 0.681
+      },
+      "full": {
+        "auc": 0.8939,
+        "ap": 0.682
+      },
+      "seconds": 21.5
+    },
+    "no_resid": {
+      "matched": {
+        "auc": 0.8928,
+        "ap": 0.6782
+      },
+      "full": {
+        "auc": 0.8928,
+        "ap": 0.6793
+      },
+      "seconds": 21.3
+    },
+    "raw": {
+      "matched": {
+        "auc": 0.8931,
+        "ap": 0.6788
+      },
+      "full": {
+        "auc": 0.8931,
+        "ap": 0.6798
+      },
+      "seconds": 17.3
+    }
+  }
+}

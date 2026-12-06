@@ -1,0 +1,261 @@
+{
+  "settings": {
+    "datasets": [
+      "xd"
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "epochs": 15,
+    "batch_size": 32,
+    "T": 4096,
+    "arch": "conv",
+    "conv_kernel": 31,
+    "k": 8,
+    "topk": 1024,
+    "lr": 0.001,
+    "video_lambda": 1.0,
+    "frame_lambda": 0.1,
+    "cf_lambda": 0.1,
+    "temp_bce_lambda": 0.0,
+    "delta_center_lambda": 1.0,
+    "inv_lambda": 0.2,
+    "temp_lambda": 0.2,
+    "temp_margin": 0.05,
+    "group_lambda": 0.1,
+    "grl_lambda": 0.5,
+    "ablate": [
+      "full"
+    ],
+    "teacher_input": true,
+    "residual_calib": true,
+    "residual_gate": false,
+    "delta_lambda": 0.0,
+    "n_teacher": 800,
+    "teacher_w1": 0.0,
+    "teacher_w2": 1.5,
+    "teacher_tau": 2.0,
+    "teacher_alpha": 0.5,
+    "teacher_smooth": 5,
+    "teacher_tag": "cbsms",
+    "teacher_tag_train": null,
+    "out_name": "cimil_v5_xd_seedcheck.json",
+    "stress": false,
+    "eval_full": true,
+    "full_smooth": 5,
+    "quick": false,
+    "device": "cuda"
+  },
+  "results": {
+    "xd": {
+      "scene_probe": {
+        "raw": 0.975,
+        "deconfounded": 0.3417
+      },
+      "seeds": {
+        "0": {
+          "metrics": {
+            "auc1": 0.9479,
+            "ap1": 0.8507,
+            "auc2": 0.9479,
+            "ap2": 0.8507
+          },
+          "full_metrics": {
+            "auc1": 0.9472,
+            "ap1": 0.8493,
+            "auc2": 0.9472,
+            "ap2": 0.8493
+          },
+          "ablations": {
+            "no_noisy": {
+              "metrics": {
+                "auc1": 0.9479,
+                "ap1": 0.8503,
+                "auc2": 0.9479,
+                "ap2": 0.8503
+              },
+              "full_metrics": {
+                "auc1": 0.9472,
+                "ap1": 0.8491,
+                "auc2": 0.9472,
+                "ap2": 0.8491
+              }
+            },
+            "no_cf": {
+              "metrics": {
+                "auc1": 0.9476,
+                "ap1": 0.8495,
+                "auc2": 0.9476,
+                "ap2": 0.8495
+              },
+              "full_metrics": {
+                "auc1": 0.9469,
+                "ap1": 0.8483,
+                "auc2": 0.9469,
+                "ap2": 0.8483
+              }
+            }
+          }
+        },
+        "1": {
+          "metrics": {
+            "auc1": 0.948,
+            "ap1": 0.8507,
+            "auc2": 0.948,
+            "ap2": 0.8507
+          },
+          "full_metrics": {
+            "auc1": 0.9473,
+            "ap1": 0.8496,
+            "auc2": 0.9473,
+            "ap2": 0.8496
+          },
+          "ablations": {
+            "no_noisy": {
+              "metrics": {
+                "auc1": 0.948,
+                "ap1": 0.8504,
+                "auc2": 0.948,
+                "ap2": 0.8504
+              },
+              "full_metrics": {
+                "auc1": 0.9473,
+                "ap1": 0.8494,
+                "auc2": 0.9473,
+                "ap2": 0.8494
+              }
+            },
+            "no_cf": {
+              "metrics": {
+                "auc1": 0.9479,
+                "ap1": 0.8503,
+                "auc2": 0.9479,
+                "ap2": 0.8503
+              },
+              "full_metrics": {
+                "auc1": 0.9472,
+                "ap1": 0.8493,
+                "auc2": 0.9472,
+                "ap2": 0.8493
+              }
+            }
+          }
+        },
+        "2": {
+          "metrics": {
+            "auc1": 0.9481,
+            "ap1": 0.8513,
+            "auc2": 0.9481,
+            "ap2": 0.8513
+          },
+          "full_metrics": {
+            "auc1": 0.9474,
+            "ap1": 0.8499,
+            "auc2": 0.9474,
+            "ap2": 0.8499
+          },
+          "ablations": {
+            "no_noisy": {
+              "metrics": {
+                "auc1": 0.948,
+                "ap1": 0.8509,
+                "auc2": 0.948,
+                "ap2": 0.8509
+              },
+              "full_metrics": {
+                "auc1": 0.9473,
+                "ap1": 0.8496,
+                "auc2": 0.9473,
+                "ap2": 0.8496
+              }
+            },
+            "no_cf": {
+              "metrics": {
+                "auc1": 0.9481,
+                "ap1": 0.8512,
+                "auc2": 0.9481,
+                "ap2": 0.8512
+              },
+              "full_metrics": {
+                "auc1": 0.9474,
+                "ap1": 0.8498,
+                "auc2": 0.9474,
+                "ap2": 0.8498
+              }
+            }
+          }
+        }
+      },
+      "ablations": {
+        "no_cf": {
+          "metrics": {
+            "auc1": 0.9481,
+            "ap1": 0.8512,
+            "auc2": 0.9481,
+            "ap2": 0.8512
+          },
+          "full_metrics": {
+            "auc1": 0.9474,
+            "ap1": 0.8498,
+            "auc2": 0.9474,
+            "ap2": 0.8498
+          }
+        },
+        "no_noisy": {
+          "metrics": {
+            "auc1": 0.948,
+            "ap1": 0.8509,
+            "auc2": 0.948,
+            "ap2": 0.8509
+          },
+          "full_metrics": {
+            "auc1": 0.9473,
+            "ap1": 0.8496,
+            "auc2": 0.9473,
+            "ap2": 0.8496
+          }
+        }
+      },
+      "full_teacher": {
+        "auc1": 0.9483,
+        "ap1": 0.8508,
+        "auc2": 0.9483,
+        "ap2": 0.8508
+      },
+      "mean": {
+        "auc1": 0.948,
+        "ap1": 0.8508999999999999,
+        "auc2": 0.948,
+        "ap2": 0.8508999999999999
+      },
+      "std": {
+        "auc1": 8.164965809280893e-05,
+        "ap1": 0.00028284271247458785,
+        "auc2": 8.164965809280893e-05,
+        "ap2": 0.00028284271247458785
+      },
+      "full_mean": {
+        "auc1": 0.9472999999999999,
+        "ap1": 0.8496,
+        "auc2": 0.9472999999999999,
+        "ap2": 0.8496
+      },
+      "full_std": {
+        "auc1": 8.164965809276361e-05,
+        "ap1": 0.00024494897427829084,
+        "auc2": 8.164965809276361e-05,
+        "ap2": 0.00024494897427829084
+      },
+      "seconds": 561.1,
+      "full_teacher_smooth": {
+        "auc1": 0.9483,
+        "ap1": 0.8513,
+        "auc2": 0.9483,
+        "ap2": 0.8513
+      },
+      "method": "CIMIL-NO"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "dataset": "ucf",
+    "video": "Stealing019_x264",
+    "index": 130,
+    "length_snippets": 306,
+    "anomaly_fraction": 0.0458,
+    "AP": {
+      "teacher": 0.1561,
+      "no_event": 0.1561,
+      "no_cf": 0.1514,
+      "full": 0.1657
+    },
+    "event_gain": 0.0096,
+    "causal_gain": 0.0142
+  },
+  {
+    "dataset": "xd",
+    "video": "v=CUr-Mg8Hmh0__#1_label_G-0-0",
+    "index": 283,
+    "length_snippets": 315,
+    "anomaly_fraction": 0.0762,
+    "AP": {
+      "teacher": 0.4344,
+      "no_event": 0.4464,
+      "no_cf": 0.4195,
+      "full": 0.511
+    },
+    "event_gain": 0.0646,
+    "causal_gain": 0.0915
+  }
+]

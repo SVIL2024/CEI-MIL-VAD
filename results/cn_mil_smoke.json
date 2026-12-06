@@ -1,0 +1,60 @@
+{
+  "settings": {
+    "datasets": [
+      "ucf"
+    ],
+    "seeds": [
+      0
+    ],
+    "epochs": 1,
+    "batch_size": 32,
+    "T": 4096,
+    "k": 8,
+    "d": 8,
+    "d_model": 128,
+    "conv_kernel": 31,
+    "lr": 0.001,
+    "n_train": 800,
+    "cf_lambda": 1.0,
+    "cons_lambda": 0.2,
+    "group_lambda": 0.1,
+    "grl_lambda": 0.5,
+    "ablate": [
+      "topk"
+    ],
+    "out_name": "cn_mil_smoke.json",
+    "device": "cuda",
+    "seed": 0
+  },
+  "results": {
+    "ucf": {
+      "0": {
+        "scene_probe": {
+          "raw": 0.8917,
+          "deconfounded": 0.4333
+        },
+        "seeds": {
+          "0": {
+            "metrics": {
+              "auc1": 0.808,
+              "ap1": 0.2265,
+              "auc2": 0.808,
+              "ap2": 0.2265
+            }
+          }
+        },
+        "ablations": {
+          "topk": {
+            "metrics": {
+              "auc1": 0.8123,
+              "ap1": 0.2295,
+              "auc2": 0.8123,
+              "ap2": 0.2295
+            }
+          }
+        },
+        "seconds": 100.9
+      }
+    }
+  }
+}

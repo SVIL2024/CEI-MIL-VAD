@@ -1,0 +1,20 @@
+{
+  "settings": {
+    "n_test_sources": 40,
+    "train_sources": 40,
+    "epochs": 5,
+    "lr": 0.0001,
+    "lambda_cf": 0.2,
+    "per_class": 10,
+    "all_train": true,
+    "seed": 0,
+    "device": "cuda"
+  },
+  "n_train_videos": 621,
+  "n_test_videos": 800,
+  "finetuned_head": {
+    "auc": 0.5323,
+    "ap": 0.4787
+  },
+  "seconds": 427.8
+}

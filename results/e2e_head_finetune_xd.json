@@ -1,0 +1,42 @@
+{
+  "settings": {
+    "n_test_sources": 40,
+    "train_sources": 8,
+    "epochs": 5,
+    "lr": 0.0001,
+    "lambda_cf": 0.2,
+    "per_class": 20,
+    "all_train": false,
+    "seed": 0,
+    "device": "cuda"
+  },
+  "n_train_videos": 169,
+  "n_test_videos": 215,
+  "finetuned_head": {
+    "auc": 0.7821,
+    "ap": 0.4702
+  },
+  "fusions": {
+    "0.0": {
+      "auc": 0.7821,
+      "ap": 0.4702
+    },
+    "0.25": {
+      "auc": 0.8533,
+      "ap": 0.6353
+    },
+    "0.5": {
+      "auc": 0.8584,
+      "ap": 0.6399
+    },
+    "0.75": {
+      "auc": 0.8739,
+      "ap": 0.6516
+    },
+    "1.0": {
+      "auc": 0.889,
+      "ap": 0.6703
+    }
+  },
+  "seconds": 135.2
+}

@@ -1,0 +1,72 @@
+{
+  "settings": {
+    "datasets": [
+      "xd"
+    ],
+    "seeds": [
+      0
+    ],
+    "epochs": 3,
+    "batch_size": 32,
+    "T": 4096,
+    "k": 8,
+    "d": 8,
+    "d_model": 128,
+    "conv_kernel": 31,
+    "lr": 0.0005,
+    "n_train": 800,
+    "teacher_input": true,
+    "teacher_tag": "cbsms",
+    "teacher_smooth": 5,
+    "cf_lambda": 1.0,
+    "cons_lambda": 0.2,
+    "group_lambda": 0.1,
+    "grl_lambda": 0.5,
+    "ablate": [
+      "no_cf",
+      "topk"
+    ],
+    "out_name": "cn_mil_xd_teacher_e3.json",
+    "device": "cuda",
+    "seed": 0
+  },
+  "results": {
+    "xd": {
+      "0": {
+        "scene_probe": {
+          "raw": 0.975,
+          "deconfounded": 0.3417
+        },
+        "seeds": {
+          "0": {
+            "metrics": {
+              "auc1": 0.9451,
+              "ap1": 0.8395,
+              "auc2": 0.9451,
+              "ap2": 0.8395
+            }
+          }
+        },
+        "ablations": {
+          "no_cf": {
+            "metrics": {
+              "auc1": 0.9443,
+              "ap1": 0.8364,
+              "auc2": 0.9443,
+              "ap2": 0.8364
+            }
+          },
+          "topk": {
+            "metrics": {
+              "auc1": 0.943,
+              "ap1": 0.8329,
+              "auc2": 0.943,
+              "ap2": 0.8329
+            }
+          }
+        },
+        "seconds": 269.3
+      }
+    }
+  }
+}

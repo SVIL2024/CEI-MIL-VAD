@@ -1,0 +1,197 @@
+{
+  "settings": {
+    "datasets": [
+      "ucf",
+      "xd"
+    ],
+    "seeds": [
+      1,
+      2
+    ],
+    "epochs": 15,
+    "batch_size": 32,
+    "T": 4096,
+    "k": 8,
+    "d": 8,
+    "n_events": 4,
+    "d_model": 128,
+    "topk": 1024,
+    "conv_kernel": 31,
+    "lr": 0.001,
+    "n_teacher": 800,
+    "teacher_tag": null,
+    "teacher_w1": 0.0,
+    "teacher_w2": 1.5,
+    "teacher_tau": 2.0,
+    "teacher_alpha": 0.5,
+    "teacher_smooth": 5,
+    "full_smooth": 5,
+    "video_lambda": 1.0,
+    "frame_lambda": 0.1,
+    "cf_lambda": 0.1,
+    "delta_lambda": 0.0,
+    "delta_center_lambda": 1.0,
+    "inv_lambda": 0.2,
+    "temp_lambda": 0.2,
+    "temp_bce_lambda": 0.0,
+    "temp_margin": 0.05,
+    "group_lambda": 0.1,
+    "grl_lambda": 0.5,
+    "alpha_lambda": 0.5,
+    "event_lambda": 0.2,
+    "ablate": [
+      "no_cf",
+      "no_event"
+    ],
+    "skip_full": false,
+    "out_name": "cei_mil_seeds12.json",
+    "device": "cuda",
+    "seed": 2
+  },
+  "results": {
+    "ucf": {
+      "1": {
+        "seeds": {
+          "1": {
+            "full_metrics": {
+              "auc1": 0.8831,
+              "ap1": 0.3428,
+              "auc2": 0.8831,
+              "ap2": 0.3428
+            },
+            "event_scale": 0.2593
+          }
+        },
+        "ablations": {
+          "no_cf": {
+            "full_metrics": {
+              "auc1": 0.8823,
+              "ap1": 0.3243,
+              "auc2": 0.8823,
+              "ap2": 0.3243
+            },
+            "event_scale": 0.2744
+          },
+          "no_event": {
+            "full_metrics": {
+              "auc1": 0.8827,
+              "ap1": 0.3457,
+              "auc2": 0.8827,
+              "ap2": 0.3457
+            },
+            "event_scale": 0.0
+          }
+        },
+        "seconds": 383.2,
+        "pseudo_event_coverage": 0.8413
+      },
+      "2": {
+        "seeds": {
+          "2": {
+            "full_metrics": {
+              "auc1": 0.8834,
+              "ap1": 0.3368,
+              "auc2": 0.8834,
+              "ap2": 0.3368
+            },
+            "event_scale": 0.2848
+          }
+        },
+        "ablations": {
+          "no_cf": {
+            "full_metrics": {
+              "auc1": 0.8826,
+              "ap1": 0.3239,
+              "auc2": 0.8826,
+              "ap2": 0.3239
+            },
+            "event_scale": 0.2911
+          },
+          "no_event": {
+            "full_metrics": {
+              "auc1": 0.8809,
+              "ap1": 0.32,
+              "auc2": 0.8809,
+              "ap2": 0.32
+            },
+            "event_scale": 0.0
+          }
+        },
+        "seconds": 397.2,
+        "pseudo_event_coverage": 0.8413
+      }
+    },
+    "xd": {
+      "1": {
+        "seeds": {
+          "1": {
+            "full_metrics": {
+              "auc1": 0.9482,
+              "ap1": 0.8514,
+              "auc2": 0.9482,
+              "ap2": 0.8514
+            },
+            "event_scale": 0.2295
+          }
+        },
+        "ablations": {
+          "no_cf": {
+            "full_metrics": {
+              "auc1": 0.9478,
+              "ap1": 0.85,
+              "auc2": 0.9478,
+              "ap2": 0.85
+            },
+            "event_scale": 0.2382
+          },
+          "no_event": {
+            "full_metrics": {
+              "auc1": 0.9479,
+              "ap1": 0.8506,
+              "auc2": 0.9479,
+              "ap2": 0.8506
+            },
+            "event_scale": 0.0
+          }
+        },
+        "seconds": 558.7,
+        "pseudo_event_coverage": 0.8734
+      },
+      "2": {
+        "seeds": {
+          "2": {
+            "full_metrics": {
+              "auc1": 0.9482,
+              "ap1": 0.8513,
+              "auc2": 0.9482,
+              "ap2": 0.8513
+            },
+            "event_scale": 0.2349
+          }
+        },
+        "ablations": {
+          "no_cf": {
+            "full_metrics": {
+              "auc1": 0.948,
+              "ap1": 0.8507,
+              "auc2": 0.948,
+              "ap2": 0.8507
+            },
+            "event_scale": 0.242
+          },
+          "no_event": {
+            "full_metrics": {
+              "auc1": 0.9481,
+              "ap1": 0.8511,
+              "auc2": 0.9481,
+              "ap2": 0.8511
+            },
+            "event_scale": 0.0
+          }
+        },
+        "seconds": 571.8,
+        "pseudo_event_coverage": 0.8734
+      }
+    }
+  }
+}

@@ -1,0 +1,193 @@
+{
+  "settings": {
+    "datasets": [
+      "xd"
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "epochs": 15,
+    "batch_size": 32,
+    "T": 4096,
+    "arch": "conv",
+    "conv_kernel": 31,
+    "k": 8,
+    "topk": 1024,
+    "lr": 0.001,
+    "video_lambda": 1.0,
+    "frame_lambda": 0.1,
+    "cf_lambda": 0.1,
+    "temp_bce_lambda": 0.0,
+    "delta_center_lambda": 1.0,
+    "inv_lambda": 0.2,
+    "temp_lambda": 0.2,
+    "temp_margin": 0.05,
+    "group_lambda": 0.1,
+    "grl_lambda": 0.5,
+    "ablate": [
+      "raw",
+      "no_cf",
+      "no_grl",
+      "no_resid"
+    ],
+    "teacher_input": true,
+    "residual_calib": true,
+    "residual_gate": false,
+    "delta_lambda": 0.0,
+    "n_teacher": 800,
+    "teacher_w1": 0.0,
+    "teacher_w2": 1.5,
+    "teacher_tau": null,
+    "teacher_alpha": null,
+    "teacher_smooth": 5,
+    "teacher_tag": "cbs15",
+    "teacher_tag_train": null,
+    "out_name": "cimil_v4_xd.json",
+    "stress": true,
+    "eval_full": true,
+    "full_smooth": 5,
+    "quick": false,
+    "device": "cuda"
+  },
+  "results": {
+    "xd": {
+      "scene_probe": {
+        "raw": 0.975,
+        "deconfounded": 0.3417
+      },
+      "seeds": {
+        "0": {
+          "metrics": {
+            "auc1": 0.9479,
+            "ap1": 0.8498,
+            "auc2": 0.9479,
+            "ap2": 0.8498
+          },
+          "best_train_loss": 1.78781,
+          "full_metrics": {
+            "auc1": 0.9479,
+            "ap1": 0.8499,
+            "auc2": 0.9479,
+            "ap2": 0.8499
+          }
+        },
+        "1": {
+          "metrics": {
+            "auc1": 0.9475,
+            "ap1": 0.8482,
+            "auc2": 0.9475,
+            "ap2": 0.8482
+          },
+          "best_train_loss": 1.78699,
+          "full_metrics": {
+            "auc1": 0.9475,
+            "ap1": 0.8486,
+            "auc2": 0.9475,
+            "ap2": 0.8486
+          }
+        },
+        "2": {
+          "metrics": {
+            "auc1": 0.9478,
+            "ap1": 0.8491,
+            "auc2": 0.9478,
+            "ap2": 0.8491
+          },
+          "best_train_loss": 1.74617,
+          "full_metrics": {
+            "auc1": 0.9478,
+            "ap1": 0.8495,
+            "auc2": 0.9478,
+            "ap2": 0.8495
+          }
+        }
+      },
+      "ablations": {
+        "raw": {
+          "metrics": {
+            "auc1": 0.9475,
+            "ap1": 0.8479,
+            "auc2": 0.9475,
+            "ap2": 0.8479
+          },
+          "best_train_loss": 0.12863,
+          "full_metrics": {
+            "auc1": 0.9475,
+            "ap1": 0.8483,
+            "auc2": 0.9475,
+            "ap2": 0.8483
+          }
+        },
+        "no_cf": {
+          "metrics": {
+            "auc1": 0.9478,
+            "ap1": 0.8496,
+            "auc2": 0.9478,
+            "ap2": 0.8496
+          },
+          "best_train_loss": 1.77298,
+          "full_metrics": {
+            "auc1": 0.9478,
+            "ap1": 0.8497,
+            "auc2": 0.9478,
+            "ap2": 0.8497
+          }
+        },
+        "no_grl": {
+          "metrics": {
+            "auc1": 0.9477,
+            "ap1": 0.8484,
+            "auc2": 0.9477,
+            "ap2": 0.8484
+          },
+          "best_train_loss": 0.15679,
+          "full_metrics": {
+            "auc1": 0.9477,
+            "ap1": 0.8487,
+            "auc2": 0.9477,
+            "ap2": 0.8487
+          }
+        },
+        "no_resid": {
+          "metrics": {
+            "auc1": 0.9479,
+            "ap1": 0.8499,
+            "auc2": 0.9479,
+            "ap2": 0.8499
+          },
+          "best_train_loss": 2.12234,
+          "full_metrics": {
+            "auc1": 0.9479,
+            "ap1": 0.8498,
+            "auc2": 0.9479,
+            "ap2": 0.8498
+          }
+        }
+      },
+      "full_teacher": {
+        "auc1": 0.9479,
+        "ap1": 0.8492,
+        "auc2": 0.9479,
+        "ap2": 0.8492
+      },
+      "mean": 0.849,
+      "std": 0.0007,
+      "full_mean": 0.8493,
+      "full_std": 0.0005,
+      "stress": {
+        "0.1": 0.85,
+        "0.2": 0.85,
+        "0.4": 0.85
+      },
+      "seconds": 1700.6,
+      "full_teacher_smooth": {
+        "auc1": 0.9479,
+        "ap1": 0.8497,
+        "auc2": 0.9479,
+        "ap2": 0.8497
+      }
+    }
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "settings": {
+    "datasets": [
+      "xd"
+    ],
+    "seeds": [
+      0
+    ],
+    "epochs": 15,
+    "batch_size": 32,
+    "T": 4096,
+    "k": 8,
+    "d": 8,
+    "topk": 1024,
+    "arch": "conv",
+    "conv_kernel": 31,
+    "teacher_input": true,
+    "residual_calib": true,
+    "residual_gate": false,
+    "bag_offset": false,
+    "bag_offset_lambda": 0.001,
+    "lr": 0.001,
+    "n_teacher": 800,
+    "teacher_tag": null,
+    "teacher_w1": 0.0,
+    "teacher_w2": 1.5,
+    "teacher_tau": 2.0,
+    "teacher_alpha": 0.5,
+    "teacher_smooth": 5,
+    "full_smooth": 5,
+    "frame_lambda": 0.1,
+    "video_lambda": 1.0,
+    "cf_lambda": 0.1,
+    "temp_bce_lambda": 0.0,
+    "delta_lambda": 0.0,
+    "delta_center_lambda": 1.0,
+    "inv_lambda": 0.2,
+    "temp_lambda": 0.2,
+    "temp_margin": 0.05,
+    "group_lambda": 0.1,
+    "grl_lambda": 0.5,
+    "no_lambda": 0.5,
+    "ablate": [
+      "no_noisy",
+      "no_cf"
+    ],
+    "out_name": "cimil_no_xd_seed0.json",
+    "device": "cuda",
+    "seed": 0
+  },
+  "results": {
+    "xd": {
+      "0": {
+        "seeds": {
+          "0": {
+            "metrics": {
+              "auc1": 0.9479,
+              "ap1": 0.8507,
+              "auc2": 0.9479,
+              "ap2": 0.8507
+            },
+            "full_metrics": {
+              "auc1": 0.9472,
+              "ap1": 0.8493,
+              "auc2": 0.9472,
+              "ap2": 0.8493
+            }
+          }
+        },
+        "ablations": {
+          "no_noisy": {
+            "metrics": {
+              "auc1": 0.9479,
+              "ap1": 0.8503,
+              "auc2": 0.9479,
+              "ap2": 0.8503
+            },
+            "full_metrics": {
+              "auc1": 0.9472,
+              "ap1": 0.8491,
+              "auc2": 0.9472,
+              "ap2": 0.8491
+            }
+          },
+          "no_cf": {
+            "metrics": {
+              "auc1": 0.9476,
+              "ap1": 0.8495,
+              "auc2": 0.9476,
+              "ap2": 0.8495
+            },
+            "full_metrics": {
+              "auc1": 0.9469,
+              "ap1": 0.8483,
+              "auc2": 0.9469,
+              "ap2": 0.8483
+            }
+          }
+        },
+        "seconds": 529.2
+      }
+    }
+  }
+}
