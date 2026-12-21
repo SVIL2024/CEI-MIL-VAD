@@ -1,0 +1,188 @@
+{
+  "protocol": "Paired video bootstrap (B=1000, resampling videos with replacement) of pooled prevalence-matched event F1 @ IoU 0.5 deltas on cached seed-0 scores. Per-video (gt_runs, pred_runs, matched) are resample-invariant under the per-video prevalence policy, so bootstrap sums precomputed counts -- identical in distribution to per-resample re-evaluation. Subsets and GT match anchor_coverage_probe.json (REBA intervals, frame/16).",
+  "B": 1000,
+  "results": {
+    "ucf": {
+      "n_abnormal": 140,
+      "n_covered": 99,
+      "n_missed": 41,
+      "subsets": {
+        "covered": {
+          "n_videos": 99,
+          "point_event_f1": {
+            "teacher": 0.2439,
+            "full": 0.281,
+            "no_event": 0.2388,
+            "random_anchor": 0.2658
+          },
+          "win_tie_loss_full_vs_random": {
+            "win": 2,
+            "tie": 96,
+            "loss": 1
+          },
+          "pairs": {
+            "full_vs_random_anchor": {
+              "mean_delta": 0.01411,
+              "ci95_low": -0.00882,
+              "ci95_high": 0.04087,
+              "p_two_sided": 0.252
+            },
+            "full_vs_no_event": {
+              "mean_delta": 0.04203,
+              "ci95_low": 0.0045,
+              "ci95_high": 0.08651,
+              "p_two_sided": 0.034
+            }
+          }
+        },
+        "missed": {
+          "n_videos": 41,
+          "point_event_f1": {
+            "teacher": 0.0,
+            "full": 0.0,
+            "no_event": 0.0,
+            "random_anchor": 0.0
+          },
+          "win_tie_loss_full_vs_random": {
+            "win": 0,
+            "tie": 41,
+            "loss": 0
+          },
+          "pairs": {
+            "full_vs_random_anchor": {
+              "mean_delta": 0.0,
+              "ci95_low": 0.0,
+              "ci95_high": 0.0,
+              "p_two_sided": 1.0
+            },
+            "full_vs_no_event": {
+              "mean_delta": 0.0,
+              "ci95_low": 0.0,
+              "ci95_high": 0.0,
+              "p_two_sided": 1.0
+            }
+          }
+        },
+        "all": {
+          "n_videos": 140,
+          "point_event_f1": {
+            "teacher": 0.1751,
+            "full": 0.2038,
+            "no_event": 0.1735,
+            "random_anchor": 0.1922
+          },
+          "win_tie_loss_full_vs_random": {
+            "win": 2,
+            "tie": 137,
+            "loss": 1
+          },
+          "pairs": {
+            "full_vs_random_anchor": {
+              "mean_delta": 0.01134,
+              "ci95_low": -0.00554,
+              "ci95_high": 0.03061,
+              "p_two_sided": 0.196
+            },
+            "full_vs_no_event": {
+              "mean_delta": 0.03012,
+              "ci95_low": 0.0054,
+              "ci95_high": 0.06094,
+              "p_two_sided": 0.008
+            }
+          }
+        }
+      }
+    },
+    "xd": {
+      "n_abnormal": 500,
+      "n_covered": 475,
+      "n_missed": 25,
+      "subsets": {
+        "covered": {
+          "n_videos": 475,
+          "point_event_f1": {
+            "teacher": 0.3863,
+            "full": 0.39,
+            "no_event": 0.3863,
+            "random_anchor": 0.3909
+          },
+          "win_tie_loss_full_vs_random": {
+            "win": 13,
+            "tie": 442,
+            "loss": 20
+          },
+          "pairs": {
+            "full_vs_random_anchor": {
+              "mean_delta": -0.00075,
+              "ci95_low": -0.01209,
+              "ci95_high": 0.01109,
+              "p_two_sided": 0.91
+            },
+            "full_vs_no_event": {
+              "mean_delta": 0.00392,
+              "ci95_low": -0.00741,
+              "ci95_high": 0.01602,
+              "p_two_sided": 0.55
+            }
+          }
+        },
+        "missed": {
+          "n_videos": 25,
+          "point_event_f1": {
+            "teacher": 0.026,
+            "full": 0.0274,
+            "no_event": 0.026,
+            "random_anchor": 0.027
+          },
+          "win_tie_loss_full_vs_random": {
+            "win": 0,
+            "tie": 25,
+            "loss": 0
+          },
+          "pairs": {
+            "full_vs_random_anchor": {
+              "mean_delta": 0.00034,
+              "ci95_low": -0.00135,
+              "ci95_high": 0.0031,
+              "p_two_sided": 0.33
+            },
+            "full_vs_no_event": {
+              "mean_delta": 0.00138,
+              "ci95_low": 0.0,
+              "ci95_high": 0.00541,
+              "p_two_sided": 0.0
+            }
+          }
+        },
+        "all": {
+          "n_videos": 500,
+          "point_event_f1": {
+            "teacher": 0.3739,
+            "full": 0.3779,
+            "no_event": 0.3739,
+            "random_anchor": 0.3787
+          },
+          "win_tie_loss_full_vs_random": {
+            "win": 13,
+            "tie": 467,
+            "loss": 20
+          },
+          "pairs": {
+            "full_vs_random_anchor": {
+              "mean_delta": -0.00091,
+              "ci95_low": -0.01206,
+              "ci95_high": 0.01144,
+              "p_two_sided": 0.842
+            },
+            "full_vs_no_event": {
+              "mean_delta": 0.00394,
+              "ci95_low": -0.00794,
+              "ci95_high": 0.01551,
+              "p_two_sided": 0.504
+            }
+          }
+        }
+      }
+    }
+  }
+}

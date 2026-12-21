@@ -1,0 +1,42 @@
+{
+  "ucf": {
+    "teacher": {
+      "policy": "prevalence",
+      "iou_threshold": 0.5,
+      "gt_events": 156,
+      "predicted_events": 272,
+      "matched_events": 53,
+      "event_precision": 0.1949,
+      "event_recall": 0.3397,
+      "event_f1": 0.2477,
+      "mean_matched_iou": 0.7147,
+      "fragmentation_ratio": 1.7436
+    },
+    "full": {
+      "policy": "prevalence",
+      "iou_threshold": 0.5,
+      "gt_events": 156,
+      "predicted_events": 272,
+      "matched_events": 52,
+      "event_precision": 0.1912,
+      "event_recall": 0.3333,
+      "event_f1": 0.243,
+      "mean_matched_iou": 0.714,
+      "fragmentation_ratio": 1.7436,
+      "event_scale": 0.3202
+    },
+    "no_event": {
+      "policy": "prevalence",
+      "iou_threshold": 0.5,
+      "gt_events": 156,
+      "predicted_events": 274,
+      "matched_events": 53,
+      "event_precision": 0.1934,
+      "event_recall": 0.3397,
+      "event_f1": 0.2465,
+      "mean_matched_iou": 0.715,
+      "fragmentation_ratio": 1.7564,
+      "event_scale": 0.0
+    }
+  }
+}

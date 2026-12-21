@@ -1,0 +1,42 @@
+{
+  "xd": {
+    "teacher": {
+      "policy": "prevalence",
+      "iou_threshold": 0.5,
+      "gt_events": 1221,
+      "predicted_events": 899,
+      "matched_events": 399,
+      "event_precision": 0.4438,
+      "event_recall": 0.3268,
+      "event_f1": 0.3764,
+      "mean_matched_iou": 0.7838,
+      "fragmentation_ratio": 0.7363
+    },
+    "full": {
+      "policy": "prevalence",
+      "iou_threshold": 0.5,
+      "gt_events": 1221,
+      "predicted_events": 888,
+      "matched_events": 396,
+      "event_precision": 0.4459,
+      "event_recall": 0.3243,
+      "event_f1": 0.3755,
+      "mean_matched_iou": 0.7849,
+      "fragmentation_ratio": 0.7273,
+      "event_scale": 0.2437
+    },
+    "no_event": {
+      "policy": "prevalence",
+      "iou_threshold": 0.5,
+      "gt_events": 1221,
+      "predicted_events": 889,
+      "matched_events": 403,
+      "event_precision": 0.4533,
+      "event_recall": 0.3301,
+      "event_f1": 0.382,
+      "mean_matched_iou": 0.7796,
+      "fragmentation_ratio": 0.7281,
+      "event_scale": 0.0
+    }
+  }
+}

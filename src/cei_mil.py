@@ -56,11 +56,16 @@ def teacher_kwargs(args, tag):
 
 
 def pseudo_events(scores, lengths, n_events=4, smooth=5, high_q=0.75,
-                  min_frac=0.015):
+                  min_frac=0.015, intensity=None, floor=None):
     """Extract pseudo event anchors from the frozen teacher's smoothed scores.
 
     Returns arrays in normalized time [0,1]: centers, widths, intensity
     targets and validity flags, each of shape [B, n_events].
+
+    ``intensity`` optionally supplies a separate signal for the intensity
+    target (same shape as ``scores``), so anchors can be *placed* by one signal
+    and *sized* by another. ``floor`` drops runs whose intensity target is
+    below that value, which keeps re-anchoring away from noise.
     """
     B = len(scores)
     mus = np.zeros((B, n_events), dtype=np.float32)
@@ -75,6 +80,11 @@ def pseudo_events(scores, lengths, n_events=4, smooth=5, high_q=0.75,
         if smooth and int(smooth) > 1:
             k = np.ones(int(smooth), dtype=np.float32) / int(smooth)
             q = np.convolve(q, k, mode="same")
+        tgt_src = q
+        if intensity is not None:
+            tgt_src = np.asarray(intensity[i], dtype=np.float32)[:L]
+            if smooth and int(smooth) > 1:
+                tgt_src = np.convolve(tgt_src, k, mode="same")
         thr = float(np.quantile(q, high_q))
         high = q >= thr
         runs, st = [], None
@@ -91,9 +101,12 @@ def pseudo_events(scores, lengths, n_events=4, smooth=5, high_q=0.75,
         runs = sorted(runs, key=lambda r: float(q[r[0]:r[1] + 1].max()),
                       reverse=True)[:n_events]
         for m, (a, b) in enumerate(runs):
+            tgt = float(np.clip(tgt_src[a:b + 1].mean(), 0.0, 1.0))
+            if floor is not None and tgt < floor:
+                continue
             mus[i, m] = (a + b) / (2.0 * max(1, L - 1))
             sigs[i, m] = max(0.02, (b - a + 1) / (2.0 * L))
-            tgts[i, m] = float(np.clip(q[a:b + 1].mean(), 0.0, 1.0))
+            tgts[i, m] = tgt
             valid[i, m] = 1.0
     return mus, sigs, tgts, valid
 
@@ -175,6 +188,96 @@ class CEIModel(nn.Module):
             out["score_cf"] = self.base.bag_score(out["logits_cf"], valid)
             out["event_cf"] = ec
         return out
+
+
+@torch.no_grad()
+def sampled_scores(model, X, y, lengths, teacher, args, scene, local,
+                   anchor_t):
+    """Per-snippet student probabilities on the sampled training cache."""
+    mu = torch.as_tensor(scene["mu"], device=args.device, dtype=torch.float32)
+    U = torch.as_tensor(scene["U"], device=args.device, dtype=torch.float32)
+    strata_all = torch.as_tensor(scene["strata"], device=args.device)
+    amu_t, asig_t = anchor_t
+    model.eval()
+    n = len(X)
+    out = np.zeros((n, args.T), dtype=np.float32)
+    bs = max(1, int(args.batch_size))
+    for i in range(0, n, bs):
+        xb = torch.as_tensor(X[i:i + bs], device=args.device, dtype=torch.float32)
+        lb = torch.as_tensor(np.asarray(lengths[i:i + bs]),
+                             device=args.device)
+        tb = torch.as_tensor(teacher[i:i + bs], device=args.device,
+                             dtype=torch.float32)
+        st = strata_all[i:i + bs]
+        raw_mean = xb.mean(dim=1)
+        xin = torch.cat([xb, tb.unsqueeze(-1)], dim=-1)
+        res = model(xin, raw_mean, st, mu, U, amu_t[i:i + bs],
+                    asig_t[i:i + bs], local, lengths=lb)
+        out[i:i + bs] = torch.sigmoid(res["logits"]).cpu().numpy()
+    return out
+
+
+def reanchor(teacher, student, lengths, args):
+    """Re-place anchors where the student under-scores relative to the teacher.
+
+    The anchor *location* follows the positive teacher-student gap, so the event
+    branch spends capacity on regions the frozen teacher already flags but the
+    student currently misses; the intensity target still comes from the teacher,
+    so the branch is not free to invent its own level.
+
+    Runs are thresholded relative to each video's peak gap (not a global
+    quantile): the gap is clipped at zero, so a quantile over the whole sequence
+    would mark every position whenever the student already matches the teacher.
+    """
+    t = np.asarray(teacher, dtype=np.float32)
+    s = np.asarray(student, dtype=np.float32)
+    gap = np.clip(t - s, 0.0, None)
+    n = len(lengths)
+    k = int(args.teacher_smooth)
+    ker = np.ones(k, dtype=np.float32) / k if k > 1 else None
+
+    mus = np.zeros((n, args.n_events), dtype=np.float32)
+    sigs = np.full((n, args.n_events), 0.03, dtype=np.float32)
+    tgts = np.zeros((n, args.n_events), dtype=np.float32)
+    valid = np.zeros((n, args.n_events), dtype=np.float32)
+
+    for i in range(n):
+        L = int(lengths[i])
+        if L < 4:
+            continue
+        g = gap[i][:L]
+        tt = t[i][:L]
+        if ker is not None:
+            g = np.convolve(g, ker, mode="same")
+        peak = float(g.max())
+        if peak < args.reanchor_gap:
+            continue
+        thr = max(0.5 * peak, args.reanchor_gap)
+        runs, st = [], None
+        for j, h in enumerate(g >= thr):
+            if h and st is None:
+                st = j
+            elif not h and st is not None:
+                runs.append((st, j - 1))
+                st = None
+        if st is not None:
+            runs.append((st, L - 1))
+        min_len = max(2, int(L * 0.015))
+        runs = [(a, b) for a, b in runs if b - a + 1 >= min_len]
+        runs.sort(key=lambda r: float(g[r[0]:r[1] + 1].max()), reverse=True)
+        m = 0
+        for a, b in runs:
+            if m >= args.n_events:
+                break
+            tgt = float(np.clip(tt[a:b + 1].mean(), 0.0, 1.0))
+            if tgt < args.reanchor_floor:
+                continue
+            mus[i, m] = (a + b) / (2.0 * max(1, L - 1))
+            sigs[i, m] = max(0.02, (b - a + 1) / (2.0 * L))
+            tgts[i, m] = tgt
+            valid[i, m] = 1.0
+            m += 1
+    return mus, sigs, tgts, valid
 
 
 def train_one(ds, seed, args, scene, cache, anchor, ablate="full"):
@@ -275,6 +378,24 @@ def train_one(ds, seed, args, scene, cache, anchor, ablate="full"):
             print(f"  [{ds} {ablate} seed{seed}] ep {ep+1}/{args.epochs} "
                   f"loss {total/n:.4f} escale "
                   f"{float(model.event_scale.detach()):.3f}", flush=True)
+        n_re = int(getattr(args, "reanchor", 0) or 0)
+        if (n_re > 0 and ablate != "no_event"
+                and (ep + 1) >= args.reanchor_start
+                and (ep + 1) % n_re == 0 and (ep + 1) < args.epochs):
+            student = sampled_scores(model, X, y, lengths, teacher, args, scene,
+                                     local, (amu_t, asig_t))
+            a_mu, a_sig, a_tgt, a_valid = reanchor(teacher, student, lengths,
+                                                   args)
+            amu_t = torch.as_tensor(a_mu, device=args.device, dtype=torch.float32)
+            asig_t = torch.as_tensor(a_sig, device=args.device,
+                                     dtype=torch.float32)
+            atgt_t = torch.as_tensor(a_tgt, device=args.device,
+                                     dtype=torch.float32)
+            aval_t = torch.as_tensor(a_valid, device=args.device,
+                                     dtype=torch.float32)
+            print(f"  [{ds} {ablate} seed{seed}] re-anchored at ep {ep+1} "
+                  f"cov {float(a_valid.mean()):.3f}", flush=True)
+            model.train()
     return model
 
 
@@ -316,14 +437,30 @@ def run_dataset(ds, args):
     Xtr, ytr, ltr, strtr = cimil.build_cache(ds, "train", args.T)
     Xte, yte, lte, strte = cimil.build_cache(ds, "test", args.T)
     tag = args.teacher_tag or ("cbs15" if ds == "ucf" else "cbsms")
-    tkw = teacher_kwargs(args, tag)
-    ttr, tstems = cimil.build_teacher_scores(
-        ds, "train", args.T, args.device, max_videos=args.n_teacher,
-        tag=f"{tag}_N{args.n_teacher}", **tkw)
-    tte, teststems = cimil.build_teacher_scores(
-        ds, "test", args.T, args.device, tag=tag, **tkw)
     tr_map = {str(s): i for i, s in enumerate(strtr)}
     te_map = {str(s): i for i, s in enumerate(strte)}
+    if tag.startswith(("dsanet", "reba")):
+        # Alternative frozen teacher (teacher-agnostic check). Scores come from
+        # dsanet_teacher.py / reba_teacher.py, aligned to the same CLIP features
+        # and official test order. Head choice follows each source's published
+        # metric: DSANet reports XD AP from p2 (hierarchical head); REBA reports
+        # UCF 87.69 AUC / XD 84.29 AP from p1 (MIL head).
+        source = "dsanet" if tag.startswith("dsanet") else "reba"
+        key = "p2" if (source == "dsanet" and ds == "xd") else "p1"
+        tr_s, _, tstems = cimil.load_alt_teacher(ds, "train", key, source)
+        te_s, _, teststems = cimil.load_alt_teacher(ds, "test", key, source)
+        ttr = np.stack([cimil.sample_scores(s, args.T) for s in tr_s])
+        tte = np.stack([cimil.sample_scores(s, args.T) for s in te_s])
+        fq_all, fl_all, fst_all = cimil.load_alt_teacher(ds, "test", key, source)
+    else:
+        tkw = teacher_kwargs(args, tag)
+        ttr, tstems = cimil.build_teacher_scores(
+            ds, "train", args.T, args.device, max_videos=args.n_teacher,
+            tag=f"{tag}_N{args.n_teacher}", **tkw)
+        tte, teststems = cimil.build_teacher_scores(
+            ds, "test", args.T, args.device, tag=tag, **tkw)
+        fq_all, fl_all, fst_all = cimil.build_full_teacher_scores(
+            ds, "test", args.device, tag=f"{tag}_full", **tkw)
     sel = np.asarray([tr_map[str(s)] for s in tstems], dtype=np.int64)
     selte = np.asarray([te_map[str(s)] for s in teststems], dtype=np.int64)
     ttr = cimil.smooth_valid(ttr, ltr[sel], args.teacher_smooth)
@@ -336,8 +473,6 @@ def run_dataset(ds, args):
     anchor_te = pseudo_events(tte, lte, n_events=args.n_events,
                               smooth=args.teacher_smooth)
 
-    fq_all, fl_all, fst_all = cimil.build_full_teacher_scores(
-        ds, "test", args.device, tag=f"{tag}_full", **tkw)
     # Match CIMIL v5 exactly: full teacher scores in test order, no extra
     # smoothing here (full_resolution_scores applies args.full_smooth once).
     fst_map = {str(s): i for i, s in enumerate(fst_all)}
@@ -386,6 +521,13 @@ def main():
     ap.add_argument("--k", type=int, default=8)
     ap.add_argument("--d", type=int, default=8)
     ap.add_argument("--n-events", type=int, default=4)
+    ap.add_argument("--reanchor", type=int, default=0,
+                    help="re-place anchors from teacher-student gap every N epochs (0=off)")
+    ap.add_argument("--reanchor-start", type=int, default=4)
+    ap.add_argument("--reanchor-floor", type=float, default=0.3,
+                    help="minimum teacher intensity for a re-placed anchor")
+    ap.add_argument("--reanchor-gap", type=float, default=0.02,
+                    help="skip re-anchoring videos whose teacher-student gap is below this")
     ap.add_argument("--d-model", type=int, default=128)
     ap.add_argument("--topk", type=int, default=1024)
     ap.add_argument("--conv-kernel", type=int, default=31)

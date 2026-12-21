@@ -1,0 +1,78 @@
+{
+  "settings": {
+    "datasets": [
+      "ucf"
+    ],
+    "seeds": [
+      0
+    ],
+    "epochs": 15,
+    "batch_size": 32,
+    "T": 4096,
+    "k": 8,
+    "d": 8,
+    "n_events": 4,
+    "d_model": 128,
+    "topk": 1024,
+    "conv_kernel": 31,
+    "lr": 0.001,
+    "n_teacher": 800,
+    "teacher_tag": "dsanet",
+    "teacher_w1": 0.0,
+    "teacher_w2": 1.5,
+    "teacher_tau": 2.0,
+    "teacher_alpha": 0.5,
+    "teacher_smooth": 3,
+    "full_smooth": 5,
+    "video_lambda": 1.0,
+    "frame_lambda": 0.1,
+    "cf_lambda": 0.1,
+    "delta_lambda": 0.0,
+    "delta_center_lambda": 1.0,
+    "inv_lambda": 0.2,
+    "temp_lambda": 0.2,
+    "temp_bce_lambda": 0.0,
+    "temp_margin": 0.05,
+    "group_lambda": 0.1,
+    "grl_lambda": 0.5,
+    "alpha_lambda": 0.5,
+    "event_lambda": 0.2,
+    "ablate": [
+      "no_event"
+    ],
+    "skip_full": false,
+    "out_name": "cei_mil_dsanet_ucf_ts3.json",
+    "device": "cuda",
+    "seed": 0
+  },
+  "results": {
+    "ucf": {
+      "0": {
+        "seeds": {
+          "0": {
+            "full_metrics": {
+              "auc1": 0.8954,
+              "ap1": 0.3818,
+              "auc2": 0.8954,
+              "ap2": 0.3818
+            },
+            "event_scale": 0.3241
+          }
+        },
+        "ablations": {
+          "no_event": {
+            "full_metrics": {
+              "auc1": 0.8953,
+              "ap1": 0.3772,
+              "auc2": 0.8953,
+              "ap2": 0.3772
+            },
+            "event_scale": 0.0
+          }
+        },
+        "seconds": 300.9,
+        "pseudo_event_coverage": 0.8231
+      }
+    }
+  }
+}

@@ -236,6 +236,33 @@ def build_teacher_scores(ds: str, split: str, T: int, device,
     return out, np.asarray(kept_stems, dtype=object)
 
 
+def dsanet_cache_path(ds: str, split: str) -> Path:
+    return FEAT / f"{ds}_{split}_dsanet_full.npz"
+
+
+def load_alt_teacher(ds: str, split: str, key: str, source: str = "dsanet"):
+    """Read an alternative frozen-teacher cache (DSANet or REBA).
+
+    Caches are written by ``dsanet_teacher.py`` / ``reba_teacher.py`` as
+    ``{ds}_{split}_{source}_full.npz`` and hold full-resolution snippet scores
+    aligned to the same CLIP features and official test order. ``key`` is the
+    score head; both sources use ``p1`` (MIL head) as their published head,
+    while ``p2`` (class/hierarchical head) is kept for ablation.
+    """
+    path = FEAT / f"{ds}_{split}_{source}_full.npz"
+    if not path.exists():
+        raise FileNotFoundError(
+            f"{path} missing; run {source}_teacher.py --stage score first")
+    z = np.load(path, allow_pickle=True)
+    scores = [np.asarray(x, dtype=np.float32) for x in z[key]]
+    return scores, z["lengths"], z["stems"]
+
+
+def load_dsanet_teacher(ds: str, split: str, key: str):
+    """Back-compat wrapper around :func:`load_alt_teacher` for DSANet."""
+    return load_alt_teacher(ds, split, key, source="dsanet")
+
+
 @torch.no_grad()
 def build_full_teacher_scores(ds: str, split: str, device,
                               w1: float = 1.0, w2: float = 1.0,

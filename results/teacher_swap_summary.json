@@ -1,0 +1,86 @@
+{
+  "ucf": {
+    "VadCLIP": {
+      "0": {
+        "full": 0.884,
+        "no_event": 0.8835,
+        "no_cf": 0.8829,
+        "coverage": 0.8413
+      },
+      "1": {
+        "full": 0.8831,
+        "no_event": 0.8827,
+        "no_cf": 0.8823,
+        "coverage": 0.8413
+      },
+      "2": {
+        "full": 0.8834,
+        "no_event": 0.8809,
+        "no_cf": 0.8826,
+        "coverage": 0.8413
+      }
+    },
+    "DSANet": {
+      "0": {
+        "full": 0.8954,
+        "no_event": 0.8952,
+        "no_cf": 0.8955,
+        "coverage": 0.8247
+      },
+      "1": {
+        "full": 0.8954,
+        "no_event": 0.8953,
+        "no_cf": 0.8953,
+        "coverage": 0.8247
+      },
+      "2": {
+        "full": 0.8954,
+        "no_event": 0.8952,
+        "no_cf": 0.8954,
+        "coverage": 0.8247
+      }
+    }
+  },
+  "xd": {
+    "VadCLIP": {
+      "0": {
+        "full": 0.8516,
+        "no_event": 0.8513,
+        "no_cf": 0.8503,
+        "coverage": 0.8734
+      },
+      "1": {
+        "full": 0.8514,
+        "no_event": 0.8506,
+        "no_cf": 0.85,
+        "coverage": 0.8734
+      },
+      "2": {
+        "full": 0.8513,
+        "no_event": 0.8511,
+        "no_cf": 0.8507,
+        "coverage": 0.8734
+      }
+    },
+    "DSANet": {
+      "0": {
+        "full": 0.8685,
+        "no_event": 0.868,
+        "no_cf": 0.8684,
+        "coverage": 0.8731
+      },
+      "1": {
+        "full": 0.8683,
+        "no_event": 0.8681,
+        "no_cf": 0.868,
+        "coverage": 0.8731
+      },
+      "2": {
+        "full": 0.8685,
+        "no_event": 0.868,
+        "no_cf": 0.8683,
+        "coverage": 0.8731
+      }
+    }
+  }
+}

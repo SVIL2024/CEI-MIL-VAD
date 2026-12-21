@@ -1,0 +1,64 @@
+{
+  "xd": {
+    "REBA p2": {
+      "key": "p2",
+      "frame": {
+        "auc": 0.9439,
+        "ap": 0.8209
+      },
+      "anchor": {
+        "coverage": 0.8997,
+        "videos_with_all_anchors": 0.82,
+        "mean_intensity": 0.5607,
+        "mean_width": 0.0255
+      },
+      "event": {
+        "event_precision": 0.3912,
+        "event_recall": 0.2973,
+        "event_f1": 0.3378,
+        "fragmentation_ratio": 0.76,
+        "mean_matched_iou": 0.7829
+      }
+    },
+    "REBA p1": {
+      "key": "p1",
+      "frame": {
+        "auc": 0.9482,
+        "ap": 0.8429
+      },
+      "anchor": {
+        "coverage": 0.8997,
+        "videos_with_all_anchors": 0.8125,
+        "mean_intensity": 0.5254,
+        "mean_width": 0.026
+      },
+      "event": {
+        "event_precision": 0.4304,
+        "event_recall": 0.3038,
+        "event_f1": 0.3562,
+        "fragmentation_ratio": 0.706,
+        "mean_matched_iou": 0.7781
+      }
+    },
+    "VadCLIP (current)": {
+      "key": "p2",
+      "frame": {
+        "auc": 0.9483,
+        "ap": 0.8508
+      },
+      "anchor": {
+        "coverage": 0.8734,
+        "videos_with_all_anchors": 0.7875,
+        "mean_intensity": 0.5999,
+        "mean_width": 0.0245
+      },
+      "event": {
+        "event_precision": 0.3882,
+        "event_recall": 0.3186,
+        "event_f1": 0.35,
+        "fragmentation_ratio": 0.8206,
+        "mean_matched_iou": 0.7826
+      }
+    }
+  }
+}

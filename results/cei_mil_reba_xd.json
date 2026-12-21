@@ -1,0 +1,164 @@
+{
+  "settings": {
+    "datasets": [
+      "xd"
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "epochs": 15,
+    "batch_size": 32,
+    "T": 4096,
+    "k": 8,
+    "d": 8,
+    "n_events": 4,
+    "reanchor": 0,
+    "reanchor_start": 4,
+    "reanchor_floor": 0.3,
+    "reanchor_gap": 0.02,
+    "d_model": 128,
+    "topk": 1024,
+    "conv_kernel": 31,
+    "lr": 0.001,
+    "n_teacher": 800,
+    "teacher_tag": "reba",
+    "teacher_w1": 0.0,
+    "teacher_w2": 1.5,
+    "teacher_tau": 2.0,
+    "teacher_alpha": 0.5,
+    "teacher_smooth": 5,
+    "full_smooth": 5,
+    "video_lambda": 1.0,
+    "frame_lambda": 0.1,
+    "cf_lambda": 0.1,
+    "delta_lambda": 0.0,
+    "delta_center_lambda": 1.0,
+    "inv_lambda": 0.2,
+    "temp_lambda": 0.2,
+    "temp_bce_lambda": 0.0,
+    "temp_margin": 0.05,
+    "group_lambda": 0.1,
+    "grl_lambda": 0.5,
+    "alpha_lambda": 0.5,
+    "event_lambda": 0.2,
+    "ablate": [
+      "no_cf",
+      "no_event"
+    ],
+    "skip_full": false,
+    "out_name": "cei_mil_reba_xd.json",
+    "device": "cuda",
+    "seed": 2
+  },
+  "results": {
+    "xd": {
+      "0": {
+        "seeds": {
+          "0": {
+            "full_metrics": {
+              "auc1": 0.9473,
+              "ap1": 0.8282,
+              "auc2": 0.9473,
+              "ap2": 0.8282
+            },
+            "event_scale": 0.33
+          }
+        },
+        "ablations": {
+          "no_cf": {
+            "full_metrics": {
+              "auc1": 0.9473,
+              "ap1": 0.828,
+              "auc2": 0.9473,
+              "ap2": 0.828
+            },
+            "event_scale": 0.3422
+          },
+          "no_event": {
+            "full_metrics": {
+              "auc1": 0.9469,
+              "ap1": 0.8163,
+              "auc2": 0.9469,
+              "ap2": 0.8163
+            },
+            "event_scale": 0.0
+          }
+        },
+        "seconds": 542.8,
+        "pseudo_event_coverage": 0.8997
+      },
+      "1": {
+        "seeds": {
+          "1": {
+            "full_metrics": {
+              "auc1": 0.9474,
+              "ap1": 0.8289,
+              "auc2": 0.9474,
+              "ap2": 0.8289
+            },
+            "event_scale": 0.324
+          }
+        },
+        "ablations": {
+          "no_cf": {
+            "full_metrics": {
+              "auc1": 0.9474,
+              "ap1": 0.8291,
+              "auc2": 0.9474,
+              "ap2": 0.8291
+            },
+            "event_scale": 0.3271
+          },
+          "no_event": {
+            "full_metrics": {
+              "auc1": 0.947,
+              "ap1": 0.8183,
+              "auc2": 0.947,
+              "ap2": 0.8183
+            },
+            "event_scale": 0.0
+          }
+        },
+        "seconds": 531.3,
+        "pseudo_event_coverage": 0.8997
+      },
+      "2": {
+        "seeds": {
+          "2": {
+            "full_metrics": {
+              "auc1": 0.9472,
+              "ap1": 0.8265,
+              "auc2": 0.9472,
+              "ap2": 0.8265
+            },
+            "event_scale": 0.3303
+          }
+        },
+        "ablations": {
+          "no_cf": {
+            "full_metrics": {
+              "auc1": 0.9472,
+              "ap1": 0.8261,
+              "auc2": 0.9472,
+              "ap2": 0.8261
+            },
+            "event_scale": 0.3427
+          },
+          "no_event": {
+            "full_metrics": {
+              "auc1": 0.9469,
+              "ap1": 0.8156,
+              "auc2": 0.9469,
+              "ap2": 0.8156
+            },
+            "event_scale": 0.0
+          }
+        },
+        "seconds": 536.8,
+        "pseudo_event_coverage": 0.8997
+      }
+    }
+  }
+}

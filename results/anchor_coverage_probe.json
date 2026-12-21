@@ -1,0 +1,266 @@
+{
+  "protocol": "Anchor-coverage probe on cached seed-0 full-resolution scores (supplemental_scores_*_seed0.npz, no retraining). Anchors are re-extracted from the cached teacher scores with the exact cei_mil.pseudo_events rule (smooth=5, q=0.75, min_frac=0.015, top-4 peak); note the cached teacher is already full_smooth=5, so total smoothing differs slightly from the training-time T=4096 pipeline. A video is 'covered' when any anchor interval overlaps any REBA GT anomaly interval (any-overlap rule; strict IoU>=0.5 count also reported). Event F1 is the paper's prevalence-matched metric at IoU 0.5; mAP@IoU follows the REBA binary-segmentation protocol of map_iou_probe.py. Paired full-minus-random gaps within a subset are the comparison of interest; absolute values are not comparable across subsets with different GT difficulty.",
+  "iou_thresholds": [
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5
+  ],
+  "policies": [
+    "official_rel",
+    "top20"
+  ],
+  "results": {
+    "ucf": {
+      "n_test_videos": 290,
+      "n_abnormal": 140,
+      "n_covered_any_overlap": 99,
+      "n_covered_iou50": 28,
+      "n_missed": 41,
+      "coverage_any_overlap": 0.7071,
+      "mean_anchors_per_abnormal_video": 1.986,
+      "subsets": {
+        "covered": {
+          "teacher": {
+            "n_videos": 99,
+            "event_f1": 0.2439,
+            "event_precision": 0.1852,
+            "event_recall": 0.3571,
+            "fragmentation": 1.9286,
+            "map_iou_official_rel": 15.104,
+            "map_iou_top20": 8.336
+          },
+          "full": {
+            "n_videos": 99,
+            "event_f1": 0.281,
+            "event_precision": 0.2216,
+            "event_recall": 0.3839,
+            "fragmentation": 1.7321,
+            "map_iou_official_rel": 15.527,
+            "map_iou_top20": 12.863
+          },
+          "no_event": {
+            "n_videos": 99,
+            "event_f1": 0.2388,
+            "event_precision": 0.1794,
+            "event_recall": 0.3571,
+            "fragmentation": 1.9911,
+            "map_iou_official_rel": 15.104,
+            "map_iou_top20": 9.147
+          },
+          "random_anchor": {
+            "n_videos": 99,
+            "event_f1": 0.2658,
+            "event_precision": 0.2059,
+            "event_recall": 0.375,
+            "fragmentation": 1.8214,
+            "map_iou_official_rel": 15.16,
+            "map_iou_top20": 12.308
+          }
+        },
+        "missed": {
+          "teacher": {
+            "n_videos": 41,
+            "event_f1": 0.0,
+            "event_precision": 0.0,
+            "event_recall": 0.0,
+            "fragmentation": 1.9318,
+            "map_iou_official_rel": 3.764,
+            "map_iou_top20": 0.051
+          },
+          "full": {
+            "n_videos": 41,
+            "event_f1": 0.0,
+            "event_precision": 0.0,
+            "event_recall": 0.0,
+            "fragmentation": 1.6364,
+            "map_iou_official_rel": 3.698,
+            "map_iou_top20": 0.0
+          },
+          "no_event": {
+            "n_videos": 41,
+            "event_f1": 0.0,
+            "event_precision": 0.0,
+            "event_recall": 0.0,
+            "fragmentation": 1.8636,
+            "map_iou_official_rel": 3.774,
+            "map_iou_top20": 0.045
+          },
+          "random_anchor": {
+            "n_videos": 41,
+            "event_f1": 0.0,
+            "event_precision": 0.0,
+            "event_recall": 0.0,
+            "fragmentation": 1.75,
+            "map_iou_official_rel": 3.817,
+            "map_iou_top20": 0.0
+          }
+        },
+        "all": {
+          "teacher": {
+            "n_videos": 140,
+            "event_f1": 0.1751,
+            "event_precision": 0.1329,
+            "event_recall": 0.2564,
+            "fragmentation": 1.9295,
+            "map_iou_official_rel": 11.106,
+            "map_iou_top20": 4.496
+          },
+          "full": {
+            "n_videos": 140,
+            "event_f1": 0.2038,
+            "event_precision": 0.1617,
+            "event_recall": 0.2756,
+            "fragmentation": 1.7051,
+            "map_iou_official_rel": 11.323,
+            "map_iou_top20": 7.367
+          },
+          "no_event": {
+            "n_videos": 140,
+            "event_f1": 0.1735,
+            "event_precision": 0.1311,
+            "event_recall": 0.2564,
+            "fragmentation": 1.9551,
+            "map_iou_official_rel": 11.115,
+            "map_iou_top20": 5.215
+          },
+          "random_anchor": {
+            "n_videos": 140,
+            "event_f1": 0.1922,
+            "event_precision": 0.1495,
+            "event_recall": 0.2692,
+            "fragmentation": 1.8013,
+            "map_iou_official_rel": 11.177,
+            "map_iou_top20": 6.95
+          }
+        }
+      }
+    },
+    "xd": {
+      "n_test_videos": 800,
+      "n_abnormal": 500,
+      "n_covered_any_overlap": 475,
+      "n_covered_iou50": 174,
+      "n_missed": 25,
+      "coverage_any_overlap": 0.95,
+      "mean_anchors_per_abnormal_video": 2.066,
+      "subsets": {
+        "covered": {
+          "teacher": {
+            "n_videos": 475,
+            "event_f1": 0.3863,
+            "event_precision": 0.4174,
+            "event_recall": 0.3595,
+            "fragmentation": 0.8612,
+            "map_iou_official_rel": 12.674,
+            "map_iou_top20": 12.489
+          },
+          "full": {
+            "n_videos": 475,
+            "event_f1": 0.39,
+            "event_precision": 0.4323,
+            "event_recall": 0.3552,
+            "fragmentation": 0.8216,
+            "map_iou_official_rel": 12.727,
+            "map_iou_top20": 12.633
+          },
+          "no_event": {
+            "n_videos": 475,
+            "event_f1": 0.3863,
+            "event_precision": 0.4174,
+            "event_recall": 0.3595,
+            "fragmentation": 0.8612,
+            "map_iou_official_rel": 12.677,
+            "map_iou_top20": 12.414
+          },
+          "random_anchor": {
+            "n_videos": 475,
+            "event_f1": 0.3909,
+            "event_precision": 0.4258,
+            "event_recall": 0.3612,
+            "fragmentation": 0.8483,
+            "map_iou_official_rel": 12.637,
+            "map_iou_top20": 12.566
+          }
+        },
+        "missed": {
+          "teacher": {
+            "n_videos": 25,
+            "event_f1": 0.026,
+            "event_precision": 0.025,
+            "event_recall": 0.027,
+            "fragmentation": 1.0811,
+            "map_iou_official_rel": 6.639,
+            "map_iou_top20": 2.07
+          },
+          "full": {
+            "n_videos": 25,
+            "event_f1": 0.0274,
+            "event_precision": 0.0278,
+            "event_recall": 0.027,
+            "fragmentation": 0.973,
+            "map_iou_official_rel": 6.649,
+            "map_iou_top20": 1.965
+          },
+          "no_event": {
+            "n_videos": 25,
+            "event_f1": 0.026,
+            "event_precision": 0.025,
+            "event_recall": 0.027,
+            "fragmentation": 1.0811,
+            "map_iou_official_rel": 6.069,
+            "map_iou_top20": 2.146
+          },
+          "random_anchor": {
+            "n_videos": 25,
+            "event_f1": 0.027,
+            "event_precision": 0.027,
+            "event_recall": 0.027,
+            "fragmentation": 1.0,
+            "map_iou_official_rel": 6.722,
+            "map_iou_top20": 0.86
+          }
+        },
+        "all": {
+          "teacher": {
+            "n_videos": 500,
+            "event_f1": 0.3739,
+            "event_precision": 0.4023,
+            "event_recall": 0.3492,
+            "fragmentation": 0.868,
+            "map_iou_official_rel": 12.335,
+            "map_iou_top20": 11.818
+          },
+          "full": {
+            "n_videos": 500,
+            "event_f1": 0.3779,
+            "event_precision": 0.4176,
+            "event_recall": 0.345,
+            "fragmentation": 0.8262,
+            "map_iou_official_rel": 12.393,
+            "map_iou_top20": 11.95
+          },
+          "no_event": {
+            "n_videos": 500,
+            "event_f1": 0.3739,
+            "event_precision": 0.4023,
+            "event_recall": 0.3492,
+            "fragmentation": 0.868,
+            "map_iou_official_rel": 12.309,
+            "map_iou_top20": 11.748
+          },
+          "random_anchor": {
+            "n_videos": 500,
+            "event_f1": 0.3787,
+            "event_precision": 0.4114,
+            "event_recall": 0.3509,
+            "fragmentation": 0.853,
+            "map_iou_official_rel": 12.315,
+            "map_iou_top20": 11.869
+          }
+        }
+      }
+    }
+  }
+}

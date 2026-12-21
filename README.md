@@ -1,10 +1,8 @@
 # CEI-MIL
 
-Official research code for **Teacher-Anchored Causal Event-Invariant MIL for Weakly Supervised Video Anomaly Detection**.
+Research code for **CEI-MIL**, a teacher-anchored causal event-invariant MIL method for weakly supervised video anomaly detection.
 
-CEI-MIL augments a teacher-anchored multiple-instance-learning (MIL) scorer with pseudo-event anchors extracted from a training-only causal teacher. The anchors fix event timing up to small bounded offsets; intensity is anchored by teacher-derived targets and learned under the video-label objective; a cross-stratum scene-code intervention constrains the event parameters to be scene-invariant. The event branch is additive, so setting its scale to zero recovers the CIMIL v5 baseline.
-
-The manuscript is in [`paper/CIMIL.pdf`](paper/CIMIL.pdf), with LaTeX source in [`paper/CIMIL.tex`](paper/CIMIL.tex).
+CEI-MIL augments a teacher-anchored multiple-instance-learning (MIL) scorer with pseudo-event anchors extracted from a training-only causal teacher. The anchors fix event timing up to small bounded offsets; intensity is anchored by teacher-derived targets and learned under the video-label objective; a cross-stratum scene-code intervention constrains the event parameters to be scene-invariant. The event branch is additive, so setting its scale to zero recovers the event-free baseline.
 
 ## Headline results
 
@@ -13,10 +11,12 @@ Best of three seeds, full-resolution evaluation:
 | Method | UCF-Crime AUC | XD-Violence AP |
 |---|---:|---:|
 | VadCLIP (published reference) | 0.8802 | 0.8451 |
-| CIMIL v5 (teacher-anchored baseline) | 0.8835 | 0.8513 |
+| Event-free baseline (teacher-anchored MIL) | 0.8835 | 0.8513 |
 | **CEI-MIL** | **0.8840** | **0.8516** |
 
-The gains are modest and teacher-bound; the paper reports event-level metrics, a matched-feature SOTA comparison, paired significance tests, and trivial-recalibration controls to delimit the evidence.
+The gains are modest and teacher-bound; this release also provides event-level metrics, a matched-feature SOTA comparison, a recent-methods comparison, paired significance tests, trivial-recalibration controls, binary-segmentation mAP@IoU, and anchor-coverage probes to delimit the evidence. On the recent-methods comparison CEI-MIL is competitive but not state of the art: LEC-VAD (ICML 2025, 0.8997/0.8656) and DSANet (AAAI 2026, 0.8944/0.8695) report higher numbers under their own training objectives. Both are listed rather than omitted, so the comparison is not restricted to weaker methods.
+
+The current manuscript is `paper/CEI-VAD.tex` (compiled to `paper/CEI-VAD.pdf`, Elsevier preprint class). It adds an official-rule binary-segmentation mAP@IoU table and an anchor-coverage analysis to the earlier IEEEtran draft in `paper/CIMIL.tex`/`CIMIL.pdf`; all numbers in both manuscripts come from the result files shipped here.
 
 ## Repository structure
 
@@ -25,31 +25,38 @@ The gains are modest and teacher-bound; the paper reports event-level metrics, a
 ├── src/
 │   ├── causal_vad.py                 # causal teacher scoring and interventions
 │   ├── causal_screen.py              # training-only graph-branch screening
-│   ├── cimil.py                      # CIMIL v5 baseline and feature/teacher caches
+│   ├── cimil.py                      # event-free baseline and feature/teacher caches
 │   ├── cei_mil.py                    # CEI-MIL: anchors, event branch, training/eval
 │   ├── supplemental_experiments.py   # event metrics, SOTA table, tests, controls
+│   ├── map_iou_probe.py              # binary-segmentation mAP@IoU under official rules
+│   ├── anchor_coverage_probe.py      # covered/missed anchor subsets and interval metrics
+│   ├── anchor_coverage_bootstrap.py  # paired video bootstrap for anchor subsets
+│   ├── interval_metrics.py           # standalone interval/event-F1 helpers
 │   ├── make_paper_figures.py         # detection-instance figure from cached scores
-│   ├── make_nature_figure.py         # Nature-style three-panel framework figure
-│   ├── make_method_paper.py          # regenerates paper/CIMIL.tex from result JSONs
+│   ├── make_nature_figure.py         # wrapped causal-core framework figure (pipeline + objectives)
 │   ├── teacher_event_inference.py    # inference-level ablations
 │   ├── bg_hv_cei.py                  # controlled negative-result extension
 │   └── ...                           # earlier prototypes and negative studies
 ├── results/
 │   ├── cei_mil_ucf.json              # CEI-MIL, UCF, three seeds
 │   ├── cei_mil_xd.json               # CEI-MIL, XD, three seeds
-│   ├── cimil_v5_ucf.json             # CIMIL v5 baseline, UCF
-│   ├── cimil_v5_xd.json              # CIMIL v5 baseline, XD
+│   ├── cimil_v5_ucf.json             # event-free baseline scores, UCF
+│   ├── cimil_v5_xd.json              # event-free baseline scores, XD
 │   ├── supplemental_results.json     # event/significance/recalibration evidence
+│   ├── map_iou_probe.json            # binary-segmentation mAP@IoU policies
+│   ├── anchor_coverage_probe.json    # covered/missed subset interval metrics
+│   ├── anchor_coverage_bootstrap.json # paired bootstrap on anchor subsets
 │   └── supplemental_scores_*.npz     # cached seed-0 scores for the figures
-├── paper/
-│   ├── CIMIL.tex
-│   ├── CIMIL.pdf
+├── paper/                            # manuscripts, figures, figure-QA reports
+│   ├── CEI-VAD.tex / CEI-VAD.pdf     # current Elsevier-preprint manuscript
+│   ├── CIMIL.tex / CIMIL.pdf         # earlier IEEEtran manuscript
 │   ├── CEI_framework.pdf             # main framework figure
 │   ├── CEI_examples.pdf              # detection-instance figure
 │   └── CEI_framework.*               # SVG/PNG and figure-QA reports
 ├── third_party/
 │   ├── VadCLIP-main/                 # clone or place the official VadCLIP checkout
 │   ├── GBC-VAD/                      # clone or place GBC-VAD
+│   ├── REBA-official/list/           # bundled REBA GT segment/label .npy files
 │   └── nature_figure_scripts/        # bundled alignment/collision QA helpers
 ├── features/                         # generated feature/teacher caches (gitignored)
 ├── tmp/                              # generated calibration bundles (gitignored)
@@ -186,7 +193,7 @@ Default training configuration: 15 epochs, batch size 32, `T=4096`, top-k 1024, 
 
 Each run writes all seeds and the `no_event` / `no_cf` ablations to the result JSON. The primary metrics are frame-level AUC for UCF-Crime and AP for XD-Violence.
 
-### 3. Reproduce the CIMIL v5 baseline
+### 3. Reproduce the event-free baseline
 
 UCF-Crime:
 
@@ -215,7 +222,7 @@ python src/cimil.py \
   --out-name cimil_v5_xd.json --device cuda
 ```
 
-## Reproduce the paper evidence
+## Reproduce the reported evidence
 
 ### Event-level metrics, matched-feature SOTA, significance tests, and controls
 
@@ -237,7 +244,27 @@ python src/supplemental_experiments.py \
   --out-name supplemental_results.json --device cuda
 ```
 
-This produces the event precision/recall/F1, fragmentation, matched IoU, seed-level exact tests, paired video bootstrap, and temperature/smoothing/random-anchor controls used in the paper.
+This produces the event precision/recall/F1, fragmentation, matched IoU, seed-level exact tests, paired video bootstrap, and temperature/smoothing/random-anchor controls reported in `results/supplemental_results.json`.
+
+The recent-methods table (LEC-VAD, DSANet, TDSD, REBA) is not reproducible from this repository: those numbers are copied from the original papers, which use different training objectives. It is a recency check, not a controlled re-implementation, and no script here re-runs those baselines.
+
+### Official-rule interval mAP and anchor-coverage probes
+
+The current manuscript also reports a binary-segmentation mAP@IoU variant and an anchor-coverage analysis. Both are read-only analyses of the cached seed-0 scores; no training or GPU is needed.
+
+```bash
+python src/map_iou_probe.py
+python src/anchor_coverage_probe.py
+python src/anchor_coverage_bootstrap.py
+```
+
+`map_iou_probe.py` applies the REBA proposal/NMS/IoU-matching rules to one anomaly class and writes `results/map_iou_probe.json`. Because the official relative threshold saturates on a binary score, eight pre-specified policies are reported; the manuscript uses `official_rel` and `top20`. Absolute values are not comparable with published class-conditional mAP; only paired gaps under the same policy are meaningful. The REBA GT segment/label files are bundled in `third_party/REBA-official/list/`; override their location with `REBA_LIST_ROOT` if needed.
+
+`anchor_coverage_probe.py` splits abnormal test videos by whether teacher pseudo-event anchors overlap an annotated interval and writes `results/anchor_coverage_probe.json`. `anchor_coverage_bootstrap.py` adds 1,000 paired video resamples of the event-F1 gaps and writes `results/anchor_coverage_bootstrap.json`. Both read the bundled REBA GT segment/label files under `third_party/REBA-official/list/` and reuse the standalone helpers in `src/interval_metrics.py` and `src/map_iou_probe.py`; neither imports the training stack, so no GPU or third-party checkpoints are required.
+
+### Teacher-sensitivity probes (optional)
+
+The three-teacher probe in the evaluation section swaps the frozen teacher while keeping the student fixed. `src/dsanet_teacher.py` and `src/reba_teacher.py` score the datasets with third-party checkpoints (DSANet, REBA) into the same cache layout, and `python src/cei_mil.py --teacher-tag dsanet|reba` trains the student on them. These scripts are not runnable without the third-party weights, which are not redistributed here; the headline protocol uses the screened VadCLIP teacher only.
 
 ### Figures
 
@@ -246,18 +273,7 @@ python src/make_paper_figures.py
 python src/make_nature_figure.py
 ```
 
-`make_paper_figures.py` reads the cached score files and writes `paper/CEI_examples.pdf`, `paper/CEI_examples.png`, and `paper/CEI_example_cases.json`. `make_nature_figure.py` writes the three-panel framework figure and its alignment/collision QA reports to `paper/`.
-
-### Paper PDF
-
-```bash
-python src/make_method_paper.py
-cd paper
-pdflatex CIMIL.tex
-pdflatex CIMIL.tex
-```
-
-`make_method_paper.py` reads the result JSONs and writes `paper/CIMIL.tex`; the two `pdflatex` passes resolve references and the bibliography. The expected output is `paper/CIMIL.pdf`.
+`make_paper_figures.py` reads the cached score files and writes `paper/CEI_examples.pdf`, `paper/CEI_examples.png`, and `paper/CEI_example_cases.json`. `make_nature_figure.py` writes a wrapped scholarly framework figure: the computation spine (untrimmed video → frozen CLIP → scene decomposition → temporal encoder → anchored event map → frame logit → top-k → video label) surrounds a central causal core that states the S→Y shortcut, the do(c→c') intervention, the event-map invariance, and the joint objectives. Four green links show where the causal constraints act, and the input node uses real surveillance-video frames; the separate detection-output panel has been removed because Figure~3 already reports detection instances. The bundled asset `paper/CEI_video_frames.png` makes rendering dataset-independent. QA reports (alignment, glyph floor, collision) are written alongside the figure in `paper/`.
 
 ## Evaluation protocol
 
@@ -272,21 +288,22 @@ pdflatex CIMIL.tex
 - **`Could not locate the official VadCLIP checkout`**: set `VADCLIP_ROOT`, or place the checkout at `third_party/VadCLIP-main`.
 - **`Missing VadCLIP checkpoint`**: place `model_ucf.pth` and `model_xd.pth` in `third_party/VadCLIP-main/data/`.
 - **CSV path errors**: update the `path` column in all four `*_CLIP_rgb*.csv` files.
+- **Probe cannot find `gt_segment_*.npy`**: set `REBA_LIST_ROOT` to the directory containing the REBA GT segment and label `.npy` files; the release bundles them under `third_party/REBA-official/list/`.
 - **CUDA out of memory**: reduce `--batch-size`; feature caching is the memory peak for XD.
 - **Stale teacher cache**: delete the corresponding `features/*teacher*` files and rerun; caches are keyed by tag, not by weight values.
 - **Figure import error**: ensure `third_party/nature_figure_scripts/audit_panel_alignment.py` exists, or set `NATURE_FIGURE_SCRIPTS` to the directory containing it.
 
 ## Citation
 
-The manuscript is currently an anonymous submission. Update the author list and venue after acceptance.
+If you use this code, please cite the repository. Update the author list and venue once a publication is available.
 
 ```bibtex
 @misc{ceimil2026,
-  title        = {Teacher-Anchored Causal Event-Invariant MIL for Weakly Supervised Video Anomaly Detection},
+  title        = {CEI-MIL: Teacher-Anchored Causal Event-Invariant MIL for Weakly Supervised Video Anomaly Detection},
   author       = {{CEI-MIL Authors}},
   year         = {2026},
-  howpublished = {Manuscript and code release},
-  note         = {Author list and venue to be updated upon publication}
+  howpublished = {Software release},
+  note         = {Author list and venue to be updated}
 }
 ```
 
@@ -307,4 +324,4 @@ This repository uses the official [VadCLIP](https://github.com/nwpu-zxr/VadCLIP)
 
 ## Release status
 
-This is a research code release accompanying the manuscript. A license file has not been added yet; choose and add a license before publishing the repository publicly.
+This is a research code release distributed under the MIT License (see `LICENSE` in the release package). Third-party code, CLIP features, teacher weights, and datasets are not covered by this license; refer to the `LICENSE` file and the Acknowledgements section.

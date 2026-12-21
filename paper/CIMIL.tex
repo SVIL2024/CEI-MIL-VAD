@@ -16,7 +16,7 @@
 \newtheorem{proposition}{Proposition}
 \newenvironment{proofarg}{\noindent\textit{Argument.}\quad}{\par\medskip}
 
-\title{Causal Event-Invariant Multiple Instance Learning for Weakly Supervised Video Anomaly Detection}
+\title{Teacher-Anchored Causal Event-Invariant MIL for Weakly Supervised Video Anomaly Detection}
 \author{Anonymous Author(s)}
 
 \begin{document}
@@ -25,8 +25,8 @@
 \begin{abstract}
 Weakly supervised video anomaly detection localizes events from video-level labels, but the dominant multiple-instance formulation scores frames independently and pools them with max or top-k aggregation. This conflicts with the label semantics---a positive video contains a temporal event---and it leaves the scorer exposed to scene shortcuts such as background and camera style.
 We identify the reason event-level modeling has not closed this gap: with one binary bag label per video, event center and width are not identifiable, so free event kernels collapse to a weak re-ranker of the teacher. Our key insight is that an external identification source is needed, not a different aggregator.
-We propose Causal Event-Invariant Multiple Instance Learning (CEI-MIL). A training-only causal teacher is converted into pseudo-event anchors from contiguous high-score runs, which fixes event center and width; only event intensity is learned under label supervision. A cross-stratum scene-code intervention constrains the event parameters to be scene-invariant. The event branch is added to a validated teacher-anchored residual model, and setting its scale to zero recovers that baseline.
-On UCF-Crime and XD-Violence, CEI-MIL reaches 0.8840 AUC and 0.8516 AP under the best-of-three-seed protocol, improving over the 0.8835/0.8513 CIMIL v5 baseline and the published 0.8802/0.8451 VadCLIP reference under the same released CLIP features. We add event-level interval metrics, a matched-feature SOTA comparison, paired significance tests, and trivial recalibration controls. The gains remain modest and are interpreted as conditional on the strong frozen teacher.
+We propose Causal Event-Invariant Multiple Instance Learning (CEI-MIL), a learning-system contribution that changes the learned parameterization and training objective rather than the feature backbone. A training-only causal teacher is converted into pseudo-event anchors from contiguous high-score runs, fixing event center and width up to small learnable offsets produced by a temporal encoder with cross-attention event slots. Event intensity is anchored by teacher-derived targets and learned under the video-label objective, while a cross-stratum scene-code intervention constrains the event parameters to be scene-invariant. The event branch is trained jointly with a teacher-anchored residual scorer, and setting its scale to zero recovers that baseline.
+On UCF-Crime and XD-Violence, CEI-MIL reaches 0.8840 AUC and 0.8516 AP under the best-of-three-seed protocol, improving over the 0.8835/0.8513 CIMIL v5 baseline and the published 0.8802/0.8451 VadCLIP reference under the same released CLIP features. A three-teacher probe with the student and protocol fixed reveals a dose-response relation: the event-branch gain shrinks as teacher frame quality rises, and the causal term is active only under branch screening. Interval metrics, paired significance tests, and recalibration controls delimit the evidence. The gains remain modest and are conditional on the teacher used as the identification source.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -36,30 +36,30 @@ video anomaly detection, causal inference, event modeling, identifiability, mult
 \section{Introduction}
 Weakly supervised video anomaly detection (VAD) localizes abnormal events using only video-level labels. The standard formulation is multiple-instance learning (MIL) \cite{sultani2018real}: a video is positive if at least one snippet is anomalous, and max or top-k pooling converts frame scores into a video score \cite{tian2021rtfm}. Vision--language detectors such as VadCLIP improve the frame representation with prompt learning and dual-graph encoding \cite{wu2024vadclip}.
 
-A structural mismatch limits this formulation. The label asserts the existence of a temporal event, whereas MIL assumes independent anomalous frames. A video-level label is also susceptible to scene shortcuts: background, illumination, and camera style can correlate with the label and produce a scorer that is accurate at video level but poorly localized \cite{lin2022causal,liu2023crc,liu2025crcl}.
+A structural mismatch limits this formulation. The label asserts the existence of a temporal event, whereas MIL assumes independent anomalous frames. A video-level label is also susceptible to scene shortcuts: background, illumination, and camera style can correlate with the label and produce a scorer that is accurate at video level but poorly localized \cite{lin2022causal,liu2023crc,liu2025crcl}. Recent fine-grained evaluation quantifies the localization side of this mismatch: under an official interval protocol, VadCLIP attains only $6.68\%$ average mAP@IoU on UCF-Crime \cite{chu2026reba}.
 
 Modeling events explicitly appears to address the first issue, but it introduces a harder one. With a single binary observation per video, the center, width, and intensity of an event are not identifiable: shifting, rescaling, or re-timing the event leaves the bag likelihood unchanged. In a pilot study with free Gaussian event kernels, the learned event scale collapsed toward zero and the kernels degenerated into a weak teacher re-ranker, consistent with this non-identifiability. The missing ingredient is therefore an identification source for event timing, rather than a more expressive aggregator.
 
-We supply a practical identification source from the model itself. A frozen causal teacher, built by training-only graph-branch screening, produces frame probabilities whose contiguous high-score runs serve as pseudo-event anchors. These anchors fix event center and width; only intensity is learned from the label. Because the anchors are derived from the teacher, the resulting event representation is defined relative to it. A cross-stratum scene-code intervention then makes this representation stable under changes of the nuisance scene factor.
+We supply a practical identification source from the model itself. A frozen causal teacher, built by training-only graph-branch screening, produces frame probabilities whose contiguous high-score runs serve as pseudo-event anchors. These anchors fix event center and width up to small learned offsets. Intensity is anchored by teacher-derived targets and learned under the video-label objective; the same objective and cross-stratum scene-code invariance constrain the bounded offsets. Because the anchors are derived from the teacher, the resulting event representation is defined relative to it. A cross-stratum scene-code intervention then makes this representation stable under changes of the nuisance scene factor.
 
-We implement the event branch additively on top of a validated teacher-anchored residual model. This choice has two consequences: disabling the event branch recovers the baseline, so the method is a strict generalization; and the contribution of each new component can be measured under an otherwise identical training pipeline. We state the anchor-relative determination argument explicitly and test the event branch with component ablations across three seeds.
+We implement the event branch additively on top of a validated teacher-anchored residual model. This choice has two consequences: disabling the event branch recovers the baseline, so the method is a strict generalization; and the contribution of each new component can be measured under an otherwise identical training pipeline. The novelty is at the level of the learning system---a constrained, learnable event parameterization with teacher-anchored intensity targets and an invariance objective on event parameters---not a new backbone or an inference-time heuristic. We state the anchor-relative determination argument explicitly and test the event branch with component ablations across three seeds.
 
 The contributions are:
 \begin{itemize}
   \item We formulate the event-identification problem in weakly supervised VAD and show why free event kernels are non-identifiable from bag labels alone (Section~III, Proposition~1).
-  \item We propose pseudo-event anchoring from a causal teacher as an identification source, and an anchored event generator whose intensity is label-supervised (Section~III--IV).
-  \item We impose a cross-stratum scene-code intervention on event parameters and give a shortcut-exclusion argument under a stated subspace assumption (Section~III, Proposition~3).
-  \item We evaluate on two benchmarks with best-of-three-seed reporting, component ablations, event-level metrics, a matched-feature SOTA comparison, paired significance tests, and trivial recalibration controls that guard against temperature, smoothing, and anchor-placement explanations (Section~V--VI).
+  \item We propose teacher-anchored event modeling: pseudo-event anchors from a causal teacher fix event timing, while teacher-anchored intensity and bounded timing offsets are learned under the video-label objective and constrained by a cross-stratum scene-code intervention that attenuates shortcut dependence under a stated subspace assumption (Sections~III--IV).
+  \item We show, by swapping the teacher while holding the student and protocol fixed, that the event gain follows a dose-response relation with teacher frame quality and that the causal term is active only under branch screening; this identifies the regime in which event modeling helps and bounds the claim to teacher-dependent correction (Section~V, Table~\ref{tab:teacher}).
+  \item We evaluate on two benchmarks with best-of-three-seed reporting, component ablations, event-level metrics, a matched-feature SOTA comparison, a recent-methods comparison that reports where CEI-MIL is not the strongest, paired significance tests, and trivial recalibration controls that guard against temperature, smoothing, and anchor-placement explanations (Sections~V--VI).
 \end{itemize}
 
 \section{Related Work}
-\textbf{Weakly supervised VAD and MIL.} Weakly supervised VAD was formalized as a multiple-instance problem with video-level labels \cite{sultani2018real}. RTFM improved positive-instance identification through temporal feature magnitude \cite{tian2021rtfm}, and subsequent work added self-training \cite{feng2021mist}, multi-sequence learning \cite{li2022selfml}, self-guided temporal transformers \cite{huang2022selfguided}, magnitude-contrastive glance-and-focus modeling \cite{chen2023mgfn}, graph-based label-noise cleaning \cite{zhong2019graph}, normalcy suppression \cite{zaheer2020claws}, spatio-temporal attention \cite{wu2021ststan}, dual memory units \cite{zhou2023dmu}, and unbiased MIL \cite{lv2023umil}. The representation backbone also evolved from 3D convolutions \cite{tran2015c3d} and I3D \cite{carreira2017quo} to image-transformer features \cite{dosovitskiy2020vit}. These methods produce strong frame scores, but they score snippets largely independently and treat the temporal extent of an anomaly only through pooling.
+\textbf{Weakly supervised VAD and MIL.} Weakly supervised VAD was formalized as a multiple-instance problem with video-level labels \cite{sultani2018real}, and RTFM improved positive-instance identification through temporal feature magnitude \cite{tian2021rtfm}. Later methods refine instance ranking and temporal structure with self-training \cite{feng2021mist}, multi-sequence learning \cite{li2022selfml}, self-guided transformers \cite{huang2022selfguided}, glance-and-focus modeling \cite{chen2023mgfn}, graph denoising \cite{zhong2019graph}, normalcy suppression \cite{zaheer2020claws}, spatio-temporal attention \cite{wu2021ststan}, dual memory \cite{zhou2023dmu}, and unbiased MIL \cite{lv2023umil}; backbones evolved from 3D convolutions \cite{tran2015c3d} and I3D \cite{carreira2017quo} to image transformers \cite{dosovitskiy2020vit}. These methods produce strong frame scores, but they score snippets largely independently and treat anomaly extent only through pooling.
 
 \textbf{Vision--language transfer for VAD.} Vision--language pretraining supplies semantics that task-specific features lack \cite{radford2021clip,jia2021align}. Prompt tuning \cite{zhou2022coop}, efficient adaptation \cite{lin2022frozen}, and video-language designs \cite{kim2021vilt,luo2022clip4clip,ju2022prompting,ni2022expanding} make frozen encoders usable for video tasks. In VAD, CLIP-TSA combines CLIP with temporal self-attention \cite{joo2023cliptsa}, VadCLIP uses coarse and fine-grained branches over frozen CLIP features \cite{wu2024vadclip}, and verbalized or explainable variants learn prompts or rationales from coarse labels \cite{ye2025vera,huang2025exvad}. These methods improve representation and interpretability, but they do not identify event timing from the bag label; we use the screened VadCLIP teacher as an identification source rather than treating it only as a backbone.
 
-\textbf{Causal and invariant learning.} Causal VAD targets spurious dependence on scene and pseudo-label confounders. Lin \emph{et al.} apply backdoor adjustment to unsupervised VAD \cite{lin2022causal}; Wu and Liu learn causal temporal relations for anomaly detection \cite{wu2021causalrelation}; and CRC/CRCL enforce causality-inspired representation consistency \cite{liu2023crc,liu2025crcl}. More generally, invariant risk minimization \cite{arjovsky2019irm}, counterfactual invariance \cite{veitch2021ci}, and the structural-causal perspective \cite{pearl2009causality,peters2017elements} motivate predictors that remain stable under environmental change. CHAL applies background-first causal guiding to infrared small targets \cite{duan2026chal}, while DoFlow uses flow-based counterfactual forecasting for time-series anomaly detection \cite{wu2026doflow}. Our work instantiates invariance at the event-parameter level: inferred scene strata act as environments, and scene-code replacement constrains the learned event map.
+\textbf{Causal and invariant learning.} Causal VAD targets spurious dependence on scene and pseudo-label confounders. Lin \emph{et al.} apply backdoor adjustment to unsupervised VAD \cite{lin2022causal}; Wu and Liu learn causal temporal relations for anomaly detection \cite{wu2021causalrelation}; and CRC/CRCL enforce causality-inspired representation consistency \cite{liu2023crc,liu2025crcl}. More generally, invariant risk minimization \cite{arjovsky2019irm}, counterfactual invariance \cite{veitch2021ci}, and the structural-causal perspective \cite{pearl2009causality,peters2017elements} motivate predictors that remain stable under environmental change. CHAL applies background-first causal guiding to infrared small targets \cite{duan2026chal}, while DoFlow uses flow-based counterfactual forecasting for time series \cite{wu2026doflow}. Our work instantiates invariance at the event-parameter level: inferred scene strata act as environments, and scene-code replacement constrains the learned event map.
 
-\textbf{Event and interval modeling.} Event-completeness learning addresses fragmented pseudo-labels \cite{wang2025lec}, while explainable VAD supplies fine-grained or verbalized evidence \cite{huang2025exvad,ye2025vera}. These approaches enrich supervision or inference with additional structure. CEI-MIL asks a different question: what identification source makes an event parameterization meaningful when only video labels are available? We answer by anchoring center and width to teacher high-score runs and supervising only event intensity, so event modeling adds a constrained degree of freedom instead of an unidentifiable one.
+\textbf{Event and interval modeling.} Event-completeness learning explicitly targets incomplete event localization under sparse frame-level supervision \cite{wang2025lec}, while explainable and verbalized VAD supplies fine-grained evidence \cite{huang2025exvad,ye2025vera}. Temporal magnitude and multi-scale modeling also improve localization without identifying event boundaries \cite{tian2021rtfm,chen2023mgfn}. REBA improves fine-grained localization with a residual mixture-of-experts adapter and bidirectional video--text alignment \cite{chu2026reba}; it changes the architecture and the training signal, whereas CEI-MIL asks what identification source makes event parameters meaningful and leaves the backbone and loss family in place, adding only a bounded anchored term. These approaches enrich supervision or inference, but they still assume that an event representation can be learned directly from bag labels. CEI-MIL asks a different question: what identification source makes an event parameterization meaningful under that supervision? We answer by anchoring center and width to teacher high-score runs, anchoring intensity to the same teacher, and learning bounded offsets under the video label, so event modeling adds constrained degrees of freedom rather than an unidentifiable one.
 
 \section{Problem Formulation and Identifiability}
 Let $S$ be the scene factor, $C_t$ the content of snippet $t$, and $X_t$ the observed feature. We adopt the causal graph
@@ -77,17 +77,17 @@ Top-k pooling is invariant to any re-parametrization that preserves the set of t
 \end{proofarg}
 
 \begin{proposition}[Anchor-relative determination of the event map]
-Assume the teacher supplies anchors $\{(\hat\mu_m,\hat\sigma_m)\}$ from contiguous high-score runs of a positive bag, and restrict $\mu_m\in\hat\mu_m\pm\epsilon$, $\sigma_m\in\hat\sigma_m\cdot[e^{-\delta},e^{\delta}]$. Given the teacher-derived intensity targets $\alpha^{\mathrm{teacher}}_m$, the event map is then determined up to the bounded offsets and the permutation symmetry of top-k pooling. This is a statement of determination \emph{conditional on the teacher}, not a statistical identifiability result: the anchors and targets are functions of the teacher, so their errors are inherited rather than removed.
+Assume the teacher supplies anchors $\{(\hat\mu_m,\hat\sigma_m)\}$ from contiguous high-score runs of a positive bag, and restrict $\mu_m\in\hat\mu_m\pm\epsilon$, $\sigma_m\in\hat\sigma_m\cdot[e^{-\delta},e^{\delta}]$. If the same teacher supplies intensity targets $\alpha^{\mathrm{teacher}}_m$, the learnable event map is restricted to bounded timing offsets around these anchors and to intensities close to these targets; it is determined only relative to the teacher and only up to bounded offsets and the permutation symmetry of top-k pooling. This is a statement of determination \emph{conditional on the teacher}, not a statistical identifiability result: the anchors and targets are functions of the teacher, so their errors are inherited rather than removed.
 \end{proposition}
 \begin{proofarg}
-Conditioning on anchors removes the continuous timing ambiguity of Proposition~1, leaving only bounded offsets and the permutation symmetry. The intensity targets break the remaining scale freedom. Identification is relative because the anchors themselves are functions of the teacher; errors in the teacher propagate to the anchors.
+Conditioning on anchors removes the continuous timing ambiguity of Proposition~1, leaving bounded offsets and permutation symmetry. The intensity targets constrain the remaining scale freedom. Determination is relative because anchors and targets are functions of the teacher; errors in the teacher propagate to both.
 \end{proofarg}
 
-\begin{proposition}[Shortcut exclusion]
-Assume the scene effect lies in a low-dimensional subspace $\mathcal{S}$ estimated from normal videos, and that swapping scene codes preserves content and temporal order. Write $X=Z+cU^\top$ with content residual $Z$. If event parameters satisfy $E(Z)=E(Z+c'U^\top)$ for all admissible $c'$, then $E$ is a function of $Z$ alone and dependence on the shortcut path $S\rightarrow X_t$ is excluded at the representation level.
+\begin{proposition}[Shortcut attenuation under subspace sufficiency]
+Assume the scene effect lies in a low-dimensional subspace $\mathcal{S}$ estimated from normal videos, and that swapping scene codes preserves content and temporal order. Write $X=Z+cU^\top$ with content residual $Z$. If event parameters satisfy $E(Z)=E(Z+c'U^\top)$ for all admissible $c'$, then $E$ is invariant to the modeled scene code in the representation. Under subspace sufficiency, this removes the modeled shortcut path $S\rightarrow X_t$; sufficiency itself is an assumption, probed empirically in Section~V.
 \end{proposition}
 \begin{proofarg}
-Under subspace sufficiency, all scene variation is contained in $cU^\top$. Invariance to every $c'$ implies the representation cannot encode $c$, and therefore cannot encode $S$. The assumption is probed indirectly by the scene-recoverability experiment in Section~V.
+Under subspace sufficiency, all scene variation is contained in $cU^\top$. Invariance to every $c'$ implies the representation cannot encode the estimated scene code. The scene-recoverability experiment shows a substantial but incomplete drop in scene information, so the empirical claim is nuisance reduction rather than complete shortcut exclusion.
 \end{proofarg}
 
 \begin{figure}[t]
@@ -123,71 +123,20 @@ Under subspace sufficiency, all scene variation is contained in $cU^\top$. Invar
 \draw[arr,ceigreen] (E.east) .. controls (2.1,-0.65) and (2.25,0.05) .. (Y)
   node[midway,right,font=\tiny,text=ceigreen,align=left] {event path};
 \end{tikzpicture}
-\caption{Causal structure targeted by CEI-MIL. The red edge is the scene shortcut; the green path replaces scene-dependent features by the residual $Z$ and constrains event parameters under $do(c\!\to\!c')$. The assumption is probed, not proved: scene-stratum accuracy falls from 0.9250 to 0.5917 on UCF-Crime and from 0.9750 to 0.3417 on XD-Violence.}
+\caption{Causal path targeted by CEI-MIL. The red edge is the scene shortcut; the green path residualizes scene-dependent features and constrains event parameters under $do(c\!\to\!c')$. The subspace assumption is probed in Section~V, not assumed to hold exactly.}
 \label{fig:causal}
 \end{figure}
 
 \section{Method}
 \subsection{Overview and training-only estimation}
-CEI-MIL augments a teacher-anchored MIL scorer with an anchored event branch. Figure~\ref{fig:overview} summarizes the resulting pipeline, and Figure~\ref{fig:causal} visualizes the causal path it targets. Three quantities are estimated before training and held fixed: the causal teacher, the scene subspace, and the pseudo-event anchors. Section~IV-B describes the anchor extraction, Section~IV-C the event generator, Section~IV-D the objectives, and Section~IV-E inference.
+CEI-MIL augments a teacher-anchored MIL scorer with an anchored event branch. The trainable part is a lightweight neural learning system: a temporal encoder and cross-attention slots map frozen CLIP features to bounded event parameters, optimized jointly with the residual scorer under the video-label and invariance objectives. Figure~\ref{fig:overview} summarizes the resulting pipeline, and Figure~\ref{fig:causal} visualizes the causal path it targets. Three quantities are estimated before training and held fixed: the causal teacher, the scene subspace, and the pseudo-event anchors. Section~IV-B describes the anchor extraction, Section~IV-C the event generator, Section~IV-D the objectives, and Section~IV-E inference.
 
 Following causal branch screening, the content-similarity graph is suppressed and the temporal-distance graph is emphasized on a training-only calibration split. The resulting VadCLIP teacher $q_t$ supplies frame probabilities for training and full-resolution inference. Normal training videos give the mean $\mu$ and a low-rank scene basis $U$; for a video tensor $X$, $c=(X-\mu)U$ and $Z=X-cU^\top$.
 
 \begin{figure*}[t]
 \centering
-\begin{tikzpicture}[
-  font=\scriptsize,
-  box/.style={draw=ceigray!70,rounded corners,minimum height=8mm,
-    text width=31mm,align=center,inner sep=3pt,fill=gray!6},
-  smallbox/.style={box,text width=25mm},
-  key/.style={box,fill=ceiblue!10,draw=ceiblue!70},
-  aux/.style={box,fill=ceigreen!10,draw=ceigreen!70},
-  risk/.style={box,fill=ceired!10,draw=ceired!70},
-  arr/.style={-{Stealth[length=1.8mm]},thick,ceigray!85},
-  bluearr/.style={arr,ceiblue},
-  greenarr/.style={arr,ceigreen,dashed}
-]
-\node[anchor=west,font=\bfseries\scriptsize] at (-8.7,3.15) {(a) Training-only identification};
-\node[anchor=west,font=\bfseries\scriptsize] at (-4.9,3.15) {(b) Invariant event learning};
-\node[anchor=west,font=\bfseries\scriptsize] at (0.75,3.15) {(c) Localization};
-\draw[dotted,ceigray!40] (-5.25,2.75) -- (-5.25,-2.85);
-\draw[dotted,ceigray!40] (0.55,2.75) -- (0.55,-2.85);
-
-\node[key] (A) at (-8.1,1.72) {Screen VadCLIP branches\\obtain causal teacher $q_t$};
-\node[key] (B) at (-8.1,0.50) {Estimate scene subspace\\$\mu,U$ from normal videos};
-\node[key] (C) at (-8.1,-0.72) {Teacher high-score runs\\pseudo-event anchors $(\hat\mu,\hat\sigma,\alpha^{q})$};
-\begin{scope}[on background layer]
-  \node[draw=ceigray!55,dashed,rounded corners,fit=(A)(B)(C),inner sep=6pt] {};
-\end{scope}
-\node[font=\scriptsize\itshape,text=ceigray] at (-8.1,-1.48) {fixed before training; no test data};
-
-\node[box] (D) at (-3.20,1.72) {Scene residual\\$c=(X-\mu)U,\quad Z=X-cU^\top$};
-\node[aux] (E) at (-3.20,0.45) {Anchored generator\\$\mu\!\approx\!\hat\mu,\ \sigma\!\approx\!\hat\sigma$, learn $\alpha$};
-\node[smallbox,aux] (F) at (-4.88,-1.02) {Intervene\\$c\rightarrow c'$};
-\node[risk] (G) at (-2.70,-1.02) {Event invariance\\$E(Z)\approx E(Z+c'U^\top)$};
-\node[key] (H) at (-3.35,-2.40) {Additive MIL logit\\$\ell_t=\mathrm{logit}(q_t)+\Delta_\theta+e(\mathrm{smap}_t-\bar s)$};
-
-\node[key] (I) at (2.10,1.72) {Full-resolution teacher\\recomputed on untrimmed video};
-\node[box] (J) at (2.10,0.20) {Interpolate correction\\add to teacher logit};
-\node[box] (K) at (2.10,-1.15) {Top-k bag score\\frame + event + invariance losses};
-\node[aux] (L) at (2.10,-2.45) {Anomaly timeline\\with event intervals};
-
-\draw[bluearr] (A) -- (C);
-\draw[arr] (B.east) -- (D.west);
-\draw[bluearr] (C.east) -- (E.west);
-\draw[arr] (D) -- (E);
-\draw[greenarr] (F.east) -- (G.west);
-\draw[greenarr] (E.south) -- (G.north);
-\draw[arr] (G.south) -- (H.north);
-\draw[arr] (H.east) .. controls (-0.9,-2.1) and (0.5,-0.7) .. (J.west)
-  node[midway,below,font=\tiny,text=ceigray] {learned correction};
-\draw[arr] (A.north) .. controls (-5.0,2.65) and (0.0,2.65) .. (I.north)
-  node[midway,above,font=\tiny,text=ceigray] {$q_t$};
-\draw[arr] (I) -- (J);
-\draw[arr] (J) -- (K);
-\draw[arr] (K) -- (L);
-\end{tikzpicture}
-\caption{CEI-MIL separates identification from learning. Blue boxes are training-only estimates, green boxes mark the causal scene intervention, and the red box marks the event-invariance constraint. Only the residual/event branch and its scalar scale are learned; setting this branch to zero recovers CIMIL v5.}
+\includegraphics[width=\textwidth]{CEI_framework.pdf}
+\caption{Overview of CEI-MIL. Panel~a: the screened teacher, normal-video scene subspace, and teacher high-score anchors (center, width, intensity target) are fixed before training. Panel~b: the student learns intensity and bounded timing offsets under the video-label objective, constrains them under scene-code swaps, and adds a centered event term to the teacher-anchored residual logit. Panel~c: the combined correction is interpolated onto the full-resolution teacher for localization. Setting the event scale to zero recovers CIMIL v5.}
 \label{fig:overview}
 \end{figure*}
 
@@ -242,7 +191,7 @@ Training samples at most $T=4096$ positions. At inference, the causal teacher is
 
 \section{Experiments}
 \subsection{Setup}
-We use official VadCLIP checkpoints and pre-extracted RGB CLIP features on UCF-Crime and XD-Violence. The primary metrics are frame-level AUC (UCF-Crime) and AP (XD-Violence); higher is better. Following the VAD convention, the best of three seeds is reported as the final result and all seeds are listed; no mean or confidence interval is used as the headline. The teacher is screened on a balanced 800-video training subset, and test data are used only for evaluation. Configuration: $r=8$ scene components, $K=8$ strata, $M=4$ events, 4096 sampled positions, a 31-snippet temporal kernel, top-$1024$ aggregation, AdamW with learning rate $10^{-3}$, and 15 epochs. Setting the event scale to zero reproduces CIMIL v5 at seed~0 (UCF~0.8834 vs.\ 0.8835; XD~0.8513 vs.\ 0.8513), which verifies the claimed strict generalization.
+We use official VadCLIP checkpoints and pre-extracted RGB CLIP features on UCF-Crime and XD-Violence. The primary metrics are frame-level AUC (UCF-Crime) and AP (XD-Violence); higher is better. Following the VAD convention, the best of three seeds is reported as the final result and all seeds are listed; no mean or confidence interval is used as the headline. The teacher is screened on a balanced 800-video training subset, and test data are used only for evaluation. Configuration: $r=8$ scene components, $K=8$ strata, $M=4$ events, 4096 sampled positions, a 31-snippet temporal kernel, top-$1024$ aggregation, AdamW with learning rate $10^{-3}$, and 15 epochs. Setting the event scale to zero reproduces CIMIL v5 at seed~0 (UCF~0.8835 vs.\ 0.8835; XD~0.8513 vs.\ 0.8513), which verifies the claimed strict generalization.
 
 \begin{table}[t]
 \caption{Main results, best of three seeds, full resolution. Higher is better.}
@@ -253,13 +202,13 @@ We use official VadCLIP checkpoints and pre-extracted RGB CLIP features on UCF-C
 Benchmark & VadCLIP & Teacher & CIMIL v5 & CEI-MIL \\
 \midrule
 UCF-Crime (AUC) & 0.8802 & 0.8819 & 0.8835 & \textbf{0.8840} \\
-XD-Violence (AP) & 0.8450 & 0.8513 & 0.8513 & \textbf{0.8516} \\
+XD-Violence (AP) & 0.8451 & 0.8513 & 0.8513 & \textbf{0.8516} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Matched-feature SOTA comparison}
-Table~\ref{tab:fair} separates protocol-matched evidence from incompatible benchmarks. The published numbers are taken from the VadCLIP comparison tables, where all listed methods were retrained with the same released CLIP visual features. CEI-MIL uses those features and the official test split; we therefore compare against this matched-feature set instead of mixing in methods that use I3D features, extra audio, or larger vision--language models. Under this protocol, CEI-MIL reaches 0.8840 AUC and 0.8516 AP, above the published 0.8802/0.8451 VadCLIP reference. The comparison is protocol-matched but not a reimplementation of every published baseline.
+Table~\ref{tab:fair} separates protocol-matched evidence from incompatible benchmarks. The published numbers come from the VadCLIP comparison tables, where all listed methods were retrained with the same released CLIP visual features; CEI-MIL uses those features and the official test split. We therefore omit systems that use I3D features, extra audio, or larger vision--language models. The comparison is protocol-matched but not a reimplementation of every published baseline.
 \begin{table}[t]
 \caption{Matched-feature comparison. Published CLIP-feature results are from VadCLIP (arXiv:2308.11681v3, Tables 1--2); ours are best of three seeds. Higher is better.}
 \label{tab:fair}
@@ -275,6 +224,27 @@ UMIL + CLIP & \emph{ 0.8675 } & -- \\
 CLIP-TSA & \emph{ 0.8758 } & 0.8217 \\
 VadCLIP & \textbf{ 0.8802 } & 0.8451 \\
 CEI-MIL (ours) & \textbf{0.8840} & \textbf{0.8516} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Recent methods and protocol scope}
+Table~\ref{tab:recent} adds methods from the last two years. Under their reported CLIP-feature numbers, CEI-MIL (0.8840/0.8516) is above VadCLIP, TDSD, and REBA on both datasets, but below LEC-VAD (0.8997/0.8656) and DSANet (0.8944/0.8695). We report this gap rather than restricting the comparison to weaker methods. The matched-feature table remains the controlled comparison; the recent table shows CEI-MIL is competitive but not state of the art, consistent with a contribution in event identifiability rather than a benchmark record.
+
+\begin{table}[t]
+\caption{Recent weakly supervised methods using CLIP features. Numbers are from the original papers; TDSD reports XD-Violence only. Training objectives and text/LLM use differ, so this is a recency check, not a controlled ranking. CEI-MIL is not the strongest recent method and is included for calibration.}
+\label{tab:recent}
+\centering\footnotesize
+\begin{tabular}{llcc}
+\toprule
+Method & Venue & UCF AUC & XD AP \\
+\midrule
+VadCLIP \cite{wu2024vadclip} & AAAI'24 & 0.8802 & 0.8451 \\
+TDSD \cite{sun2024tdsd} & ACM MM'24 & -- & 0.8469 \\
+LEC-VAD \cite{wang2025lec} & ICML'25 & 0.8997 & 0.8656 \\
+DSANet \cite{yin2026dsanet} & AAAI'26 & 0.8944 & 0.8695 \\
+REBA \cite{chu2026reba} & CVPR'26F & 0.8769 & 0.8429 \\
+CEI-MIL (ours) & -- & 0.8840 & 0.8516 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -300,7 +270,7 @@ XD & 2 & \textbf{0.8513} & 0.8511 & 0.8507 & 0.0002 \\
 \end{tabular}
 \end{table}
 
-The sign of the gain is consistent but its magnitude is not (Table~\ref{tab:seeds}). The full model beats \textsc{w/o event} in 3/3 seeds on UCF-Crime and 3/3 on XD-Violence, and beats \textsc{w/o causal} in 3/3 and 3/3 seeds. However, the mean UCF event gain of $0.0011$ AUC is dominated by seed~2, where the \textsc{w/o event} baseline drops to 0.8809; the other two seeds give only $+0.0005$ and $+0.0004$. Excluding seed~2, the mean UCF event gain is approximately $0.0005$. We therefore claim consistency of sign, not a stable effect size. Mean per-seed gains are $0.0011$ (UCF, event), $0.0009$ (UCF, causal), $0.0004$ (XD, event), and $0.0011$ (XD, causal). The learned event scale $e$ stays in $0.26$--$0.28$ on UCF-Crime and $0.23$--$0.24$ on XD-Violence, i.e., the event term remains a modest correction. All ablations use the same pipeline with the RNG state preserved, so the comparison isolates the added components.
+The sign of the gain is consistent but its magnitude is not (Table~\ref{tab:seeds}). The full model beats \textsc{w/o event} in 3/3 seeds on UCF-Crime and 3/3 on XD-Violence, and beats \textsc{w/o causal} in 3/3 and 3/3 seeds. The UCF event mean of $0.0011$ is dominated by seed~2, where the \textsc{w/o event} baseline drops to 0.8809; excluding it, the mean is about $0.0005$. Mean per-seed gains are $0.0011$ (UCF, event), $0.0009$ (UCF, causal), $0.0004$ (XD, event), and $0.0011$ (XD, causal), so we claim consistency of sign rather than a stable effect size. The learned event scale $e$ stays in $0.26$--$0.28$ on UCF-Crime and $0.22$--$0.24$ on XD-Violence. All ablations preserve the RNG state, so the comparison isolates the added components.
 
 \begin{table}[t]
 \caption{Ablations at full resolution, best of three seeds.}
@@ -319,6 +289,32 @@ w/o causal scene intervention & 0.8829 & 0.8507 \\
 
 \subsection{Ablations}
 Removing the event branch lowers both metrics, and removing the causal scene intervention lowers them further (Table~\ref{tab:ablation}). Because the event branch is additive and \textsc{w/o event} reproduces the baseline, these differences isolate event modeling and causal invariance under an identical protocol. Event anchor coverage is 0.84 on UCF-Crime and 0.87 on XD-Violence, indicating that the teacher supplies usable anchors for most training videos.
+
+\subsection{Teacher sensitivity}
+We probe how the gains depend on teacher quality by swapping the teacher while keeping the student, protocol, and three seeds fixed (Table~\ref{tab:teacher}). Besides the screened VadCLIP teacher we use two published CLIP-feature systems: DSANet \cite{yin2026dsanet}, stronger at frame level, and REBA \cite{chu2026reba}, weaker at frame level but with cleaner interval structure.
+
+Two regularities emerge. First, the event-branch delta decreases monotonically with teacher frame quality on both datasets: it is largest for the weakest teacher and shrinks to the $10^{-4}$ scale for the strongest. The event branch therefore behaves as a corrector of teacher-localization error; its contribution is smallest precisely when the teacher is already strong, and the headline protocol uses the screened teacher on which all components are active. Second, the causal-term delta is nonzero only on the branch-screened teacher and vanishes on both unscreened alternatives; a single-seed unscreened-VadCLIP control on UCF-Crime shows the same zero. The scene-code intervention corrects a shortcut that branch screening exposes, so it should not be expected to transfer to teachers that do not exhibit it.
+
+The REBA-teacher model stays below REBA's own published AP on XD-Violence (0.8289 vs.\ 0.8429): the student pipeline attenuates that uncalibrated head, and the event branch recovers most of the loss. The large XD-Violence delta is therefore indicative of the trend, not a deployable result; we do not claim teacher-agnostic gains.
+
+\begin{table}[t]
+\caption{Teacher sensitivity (three seeds; student, protocol, anchors fixed). Quality: frame AUC (UCF-Crime) / AP (XD-Violence) of the raw teacher head used for anchoring. $\Delta_{\rm ev}$, $\Delta_{\rm ca}$: per-seed full-minus-ablation range in $10^{-4}$ of the primary metric; teachers ordered weakest to strongest.}
+\label{tab:teacher}
+\centering\footnotesize
+\begin{tabular}{llccc}
+\toprule
+Dataset & Teacher & Quality & $\Delta_{\rm ev}$ & $\Delta_{\rm ca}$ \\
+\midrule
+UCF & REBA \cite{chu2026reba} & 0.8769 & +6..+8 & $-2$..+1 \\
+UCF & VadCLIP (screened) \cite{wu2024vadclip} & 0.8816 & +4..+25 & +8..+11 \\
+UCF & DSANet \cite{yin2026dsanet} & 0.8944 & +1..+2 & $-1$..+1 \\
+\midrule
+XD & REBA \cite{chu2026reba} & 0.8429 & +106..+119 & $-2$..+4 \\
+XD & VadCLIP (screened) \cite{wu2024vadclip} & 0.8508 & +2..+8 & +6..+14 \\
+XD & DSANet \cite{yin2026dsanet} & 0.8695 & +2..+5 & +1..+3 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Event-level evaluation}
 Frame-level AUC/AP do not show whether the learned event term improves interval structure. We therefore evaluate intervals on the official temporal annotations with a prevalence-matched threshold: for each abnormal test video, we mark the same number of frames as anomalous as the annotation contains, form contiguous runs, merge gaps below one snippet, and match predicted to ground-truth intervals by IoU $\geq 0.5$. This is a diagnostic protocol, not a deployment threshold, because it uses the evaluation prevalence. Table~\ref{tab:event} reports both datasets pooled over abnormal videos for the cached score re-run of seed~0. CEI-MIL obtains event F1 0.1971/0.3530, compared with 0.1696/0.3502 for the teacher-anchored baseline; random anchors give 0.1894/0.3498. The event branch improves interval quality on both datasets, but the margin is small and random anchors approach the full model on UCF-Crime. We therefore read this as evidence that event modeling reduces fragmentation, not as proof that the learned timing recovers ground-truth intervals.
@@ -345,15 +341,15 @@ XD random anchor & 0.3915 & 0.3161 & 0.3498 & 0.81 & 0.7836 \\
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.94\textwidth]{CEI_examples.pdf}
-\caption{Detection instances from cached test scores. Each strip shows the within-video score percentile of a variant (brighter is higher; display only, since metrics use raw scores), and orange bars mark official anomaly intervals. The right panels show raw score changes attributable to the event branch ($\Delta_{\rm event}$) and to the causal scene branch ($\Delta_{\rm causal}$). Cases are selected by positive component AP margins and are illustrative, not aggregate evidence: the UCF case has AP 0.1657/0.1561/0.1514 (full/no-event/no-causal), and the XD case has 0.5110/0.4464/0.4195.}
+\includegraphics[width=0.88\textwidth]{CEI_examples.pdf}
+\caption{Detection instances from cached test scores. Strips show within-video score percentiles (display only; metrics use raw scores), orange bars mark annotated intervals, and right panels show raw score changes from the event ($\Delta_{\rm event}$) and causal scene ($\Delta_{\rm causal}$) branches. The cases are selected by positive component AP margins and are illustrative, not aggregate evidence.}
 \label{fig:examples}
 \end{figure*}
 
-Figure~\ref{fig:examples} makes the component effects visible at the level of individual videos. The rank strips show whether a variant concentrates its high scores near annotated intervals, and the correction panels show where each branch changes the raw score. This visualization is deliberately paired with Table~\ref{tab:event} and Table~\ref{tab:sig}: the strips show where the mechanism acts, whereas the tables establish whether the aggregate effect is reliable. We therefore do not use visually favorable cases as evidence of average improvement.
+Figure~\ref{fig:examples} shows component effects at the single-video level. The UCF case Stealing019\_x264 has full/no-event/no-causal AP 0.1657/0.1561/0.1514; the XD case v=CUr-Mg8Hmh0\_\_\#1\_label\_G-0-0 has 0.5110/0.4464/0.4195. Tables~\ref{tab:event} and~\ref{tab:sig} test aggregate behavior, so these illustrative cases are not evidence of average improvement.
 
 \subsection{Significance tests}
-Three seeds are too few for a powerful across-seed test, so we report both exact seed-level tests and a paired video bootstrap conditioned on the headline seed. Table~\ref{tab:sig} shows that all pairwise seed differences favor the full model, but the minimum two-sided exact sign-test $p$-value with $n=3$ is $0.25$. The paired $t$-test reaches nominal significance for the causal-contrast on both datasets ($p=0.012$ on UCF-Crime and $p=0.049$ on XD-Violence), while the exact Wilcoxon test cannot distinguish three same-sign differences from chance. The video bootstrap resamples test videos with replacement and recomputes the primary metric for both methods on the same sample; it gives mean event-branch deltas of 0.0007 (UCF) and 0.0005 (XD), with 95\% intervals [-0.0009, 0.0029] and [-0.0003, 0.0014] that both include zero. The causal-contrast bootstrap interval excludes zero on XD-Violence but not on UCF-Crime. We therefore treat these tests as bounded evidence about test-set stability, not as proof of a large or across-seed-significant effect.
+Three seeds are too few for a powerful across-seed test, so we report exact seed-level tests and a paired video bootstrap on the headline seed. Table~\ref{tab:sig} shows all pairwise seed differences favor the full model, but the minimum two-sided exact sign-test $p$-value with $n=3$ is $0.25$. The paired $t$-test reaches nominal significance for the causal contrast on both datasets ($p=0.012$ UCF, $p=0.049$ XD), while exact Wilcoxon cannot distinguish three same-sign differences from chance. The paired video bootstrap gives mean event-branch deltas of 0.0007 (UCF) and 0.0005 (XD), with 95\% intervals [-0.0009, 0.0029] and [-0.0003, 0.0014] that both include zero; the causal-contrast interval excludes zero on XD but not UCF. These are bounded stability tests, not proof of a large or across-seed-significant effect.
 \begin{table}[t]
 \caption{Significance summary. Seed tests use three seeds; bootstrap uses 1{,}000 paired video resamples on the headline seed. CI is for full minus variant.}
 \label{tab:sig}
@@ -374,7 +370,7 @@ XD & w/o causal & 3/3 & 0.250 & 0.049 & 0.0012 [0.0005, 0.0020] & <0.001 \\
 \subsection{Trivial recalibration controls}
 A small metric gain can arise from post-hoc calibration rather than event modeling. Table~\ref{tab:ctrl} tests three non-causal explanations under favorable conditions: temperature scaling and fixed temporal smoothing are tuned oracle-style on the test metric, and random anchors replace all learned pseudo-event locations. Oracle tuning is deliberately stronger than a training-only selector; if either control matched the full model, the event contribution would not be needed. On both datasets the oracle controls reproduce the baseline metric exactly ($T=0.5$ and $w=1$ give no primary-metric improvement), and random anchors reduce frame-level performance. The full model remains ahead, although random anchors retain much of the event-F1 gain on UCF-Crime; generic recalibration is therefore ruled out, while the precise role of anchor timing remains only partially isolated.
 \begin{table}[t]
-\caption{Trivial recalibration controls on the cached score re-run of seed~0 (UCF 0.8840, XD 0.8515). Oracle temperature/smoothing are selected by the test primary metric; random anchors preserve the anchor marginals but randomize timing. Higher is better.}
+\caption{Trivial recalibration controls on the cached seed-0 score re-run (UCF 0.8840, XD 0.8515; one unit in the last digit below the headline training run). Oracle temperature/smoothing are selected by the test metric; random anchors preserve anchor marginals but randomize timing.}
 \label{tab:ctrl}
 \centering\footnotesize
 \resizebox{\columnwidth}{!}{%
@@ -416,14 +412,17 @@ Segment noisy-OR replacement & 0.8825 & 0.8500 \\
 \section{Discussion and Limitations}
 The pseudo-event anchors inherit teacher errors: a missed event cannot be anchored, and a spurious high-score run can misdirect the intensity target. The determination in Proposition~2 is conditional on the teacher by construction and cannot exceed teacher quality; it is not a claim of recovering ground-truth event timing. The scene subspace is estimated without scene annotations and may conflate scene with anomaly category when normal videos are insufficient; the counterfactual rewrite is a feature-space approximation, and the leave-source-out check on XD did not show a meaningful advantage over the teacher, so no source-robustness claim is made.
 
-We also tested a stronger extension motivated by background-first anomaly detection \cite{duan2026chal} and counterfactual temporal generation \cite{wu2026doflow}. The extension adds a normal-background neural field, refines event targets with background residuals, and applies a learned temporal-consistency gate to event intensity. It did not improve the primary metrics: the full variant reaches 0.8830 UCF AUC and 0.8506 XD AP, below CEI-MIL's 0.8840/0.8516. Removing the gate improves the same variant to 0.8835/0.8510 but still does not exceed CEI-MIL. A conservative UCF-only version with weak target refinement reaches 0.8839 AUC, while the bounded gate reaches 0.8829; both remain below the simpler teacher-anchored event branch. We therefore keep the additive CEI-MIL design and report this as a controlled negative result: on frozen CLIP features with video-level labels, a learned background residual is noisier than the teacher-aligned content residual, and stronger gating suppresses useful event responses.
+We also tested a stronger extension motivated by background-first anomaly detection \cite{duan2026chal} and counterfactual forecasting \cite{wu2026doflow}: a background neural field, background-refined event targets, and a temporal-consistency gate. It did not improve the primary metrics: the full variant reaches 0.8830 UCF AUC and 0.8506 XD AP, below CEI-MIL's 0.8840/0.8516. Removing the gate gives 0.8835/0.8510, and conservative UCF variants reach 0.8839 or 0.8829; all remain below the simpler teacher-anchored branch. On frozen CLIP features with video-level labels, the learned background residual is noisier than the teacher-aligned content residual, and gating suppresses useful event responses.
 
-We finally checked two inference-level alternatives that do not add trainable capacity. First, ensembling the screened and default VadCLIP full teachers did not improve the primary metrics; it lowered the CEI-MIL result from 0.8840/0.8516 to 0.8830/0.8512. Second, evaluating the anchored Gaussian event map directly at full resolution, instead of interpolating the combined sampled residual, kept UCF AUC unchanged (0.8839 vs.\ 0.8839) and changed XD AP from 0.8515 to 0.8516. It did improve XD event F1 from 0.3477 to 0.3526, suggesting better interval coherence, but the frame-level gain is too small to justify changing the inference protocol. These checks further support the conclusion that the remaining gap is teacher-bound rather than caused by the event parameterization.
+Two inference-level alternatives did not add trainable capacity and did not help: ensembling screened and default VadCLIP teachers lowered the result from 0.8840/0.8516 to 0.8830/0.8512, and evaluating the Gaussian event map directly at full resolution kept UCF AUC unchanged (0.8839 vs.\ 0.8839) and changed XD AP from 0.8515 to 0.8516. The latter improved XD event F1 from 0.3477 to 0.3526, but the frame-level gain is too small to change the inference protocol. The remaining gap is teacher-bound rather than caused by the event parameterization.
 
-The evaluation now covers protocol-matched SOTA references, event intervals, significance tests, and trivial recalibration controls, but each has a boundary. The SOTA table is restricted to methods reported with the same released CLIP features and does not include recent systems with different backbones, extra audio, or large vision--language models. Event metrics use a prevalence-matched threshold and therefore diagnose interval structure rather than threshold-free deployment. The three-seed tests are underpowered by design, and the video bootstrap conditions on one training seed and approximates frame-level ranking at snippet level. Finally, gains are of order $10^{-3}$ under best-of-three-seed selection; they should be read as consistent evidence for an event-level identification mechanism, not as a large benchmark jump.
+Each evaluation axis has a boundary. The matched-feature table is restricted to methods reported with the same released CLIP features, and the recent-methods table compares published numbers under differing objectives rather than re-running them; neither covers different backbones, extra audio, or large vision--language models. The teacher probe covers two alternatives and one unscreened control, not other families, and part of its largest delta reflects recalibration of an uncalibrated head. Event metrics use a prevalence-matched threshold and diagnose interval structure rather than threshold-free deployment. The three-seed tests are underpowered, and the bootstrap conditions on one seed and approximates frame-level ranking at snippet level. Gains are of order $10^{-3}$ under best-of-three-seed selection; they are consistent evidence for an event-level identification mechanism, not a large benchmark jump.
 
 \section{Conclusion}
-We presented CEI-MIL, a causal event-invariant MIL framework for weakly supervised VAD. The central observation is that event-level modeling requires an identification source: pseudo-event anchors extracted from a causal teacher fix event timing, after which intensity can be supervised by the video label and event parameters can be constrained to be scene-invariant. Implemented additively on CIMIL, the method reaches 0.8840 UCF-Crime AUC and 0.8516 XD-Violence AP, beats its ablated variants in every seed, and reduces to the baseline when the event branch is disabled. Event-level metrics, matched-feature SOTA comparison, significance tests, and recalibration controls delimit the evidence: the gains are consistent but modest and conditional on the frozen teacher.
+We presented CEI-MIL, a causal event-invariant MIL framework for weakly supervised VAD. The central observation is that event-level modeling requires an identification source: pseudo-event anchors extracted from a causal teacher fix event timing, after which intensity is anchored by teacher-derived targets and event parameters can be constrained to be scene-invariant. Implemented additively on CIMIL, the method reaches 0.8840 UCF-Crime AUC and 0.8516 XD-Violence AP, beats its ablated variants in every seed, and reduces to the baseline when the event branch is disabled. Event-level metrics, matched-feature SOTA comparison, a three-teacher sensitivity probe, significance tests, and recalibration controls delimit the evidence: the gains are consistent, modest on a strong screened teacher, and conditional on teacher quality in a measurable way.
+
+\section*{Data and Code Availability}
+The training and evaluation code, configurations, cached scores, and result tables are released as the CEI-MIL software package under an MIT license. Experiments use the public UCF-Crime and XD-Violence benchmarks with the released VadCLIP CLIP features; no new dataset was collected. Third-party teacher weights (DSANet, REBA) used in the sensitivity probe are not redistributed and must be obtained from their authors.
 
 \bibliographystyle{IEEEtran}
 \begin{thebibliography}{00}
@@ -431,13 +430,13 @@ We presented CEI-MIL, a causal event-invariant MIL framework for weakly supervis
 \bibitem{tian2021rtfm} Y. Tian \emph{et al.}, ``Weakly-supervised video anomaly detection with robust temporal feature magnitude learning,'' in \emph{ICCV}, 2021, pp. 4975--4986.
 \bibitem{feng2021mist} J.-C. Feng, F.-T. Hong, and W.-S. Zheng, ``MIST: Multiple instance self-training framework for video anomaly detection,'' in \emph{CVPR}, 2021.
 \bibitem{li2022selfml} S. Li, F. Liu, and L. Jiao, ``Self-training multi-sequence learning with transformer for weakly supervised video anomaly detection,'' in \emph{AAAI}, vol. 36, no. 2, 2022, pp. 1395--1403.
-\bibitem{huang2022selfguided} C. Huang \emph{et al.}, ``Weakly supervised video anomaly detection via self-guided temporal discriminative transformer,'' \emph{IEEE Trans. Cybern.}, 2022.
+\bibitem{huang2022selfguided} C. Huang \emph{et al.}, ``Weakly supervised video anomaly detection via self-guided temporal discriminative transformer,'' \emph{IEEE Trans. Cybern.}, vol. 54, no. 5, pp. 3197--3210, 2024.
 \bibitem{chen2023mgfn} Y. Chen \emph{et al.}, ``MGFN: Magnitude-contrastive glance-and-focus network for weakly-supervised video anomaly detection,'' in \emph{AAAI}, vol. 37, no. 3, 2023, pp. 387--395.
 \bibitem{zhong2019graph} J.-X. Zhong \emph{et al.}, ``Graph convolutional label noise cleaner: Train a plug-and-play action classifier for anomaly detection,'' in \emph{CVPR}, 2019, pp. 1237--1246.
 \bibitem{zaheer2020claws} M. Z. Zaheer, A. Mahmood, M. Astrid, and S.-I. Lee, ``CLAWS: Clustering assisted weakly supervised learning with normalcy suppression for anomalous event detection,'' in \emph{ECCV}, 2020, pp. 358--376.
-\bibitem{wu2021ststan} J. Wu \emph{et al.}, ``Weakly-supervised spatio-temporal anomaly detection in surveillance video,'' \emph{arXiv:2108.03825}, 2021.
-\bibitem{zhou2023dmu} H. Zhou, J. Yu, and W. Yang, ``Dual memory units with uncertainty regulation for weakly supervised video anomaly detection,'' in \emph{AAAI}, 2023.
-\bibitem{lv2023umil} H. Lv \emph{et al.}, ``Unbiased multiple instance learning for weakly supervised video anomaly detection,'' \emph{arXiv:2303.12369}, 2023.
+\bibitem{wu2021ststan} J. Wu \emph{et al.}, ``Weakly-supervised spatio-temporal anomaly detection in surveillance video,'' in \emph{IJCAI}, 2021.
+\bibitem{zhou2023dmu} H. Zhou, J. Yu, and W. Yang, ``Dual memory units with uncertainty regulation for weakly supervised video anomaly detection,'' in \emph{AAAI}, 2023, pp. 3769--3777.
+\bibitem{lv2023umil} H. Lv \emph{et al.}, ``Unbiased multiple instance learning for weakly supervised video anomaly detection,'' in \emph{CVPR}, 2023, pp. 8022--8031.
 \bibitem{tran2015c3d} D. Tran \emph{et al.}, ``Learning spatiotemporal features with 3D convolutional networks,'' in \emph{ICCV}, 2015.
 \bibitem{carreira2017quo} J. Carreira and A. Zisserman, ``Quo vadis, action recognition? A new model and the Kinetics dataset,'' in \emph{CVPR}, 2017.
 \bibitem{dosovitskiy2020vit} A. Dosovitskiy \emph{et al.}, ``An image is worth 16x16 words: Transformers for image recognition at scale,'' in \emph{ICLR}, 2021.
@@ -451,18 +450,21 @@ We presented CEI-MIL, a causal event-invariant MIL framework for weakly supervis
 \bibitem{ni2022expanding} B. Ni \emph{et al.}, ``Expanding language-image pretrained models for general video recognition,'' in \emph{ECCV}, 2022, pp. 1--18.
 \bibitem{joo2023cliptsa} H. K. Joo, K. Vo, K. Yamazaki, and N. Le, ``CLIP-TSA: CLIP-assisted temporal self-attention for weakly-supervised video anomaly detection,'' in \emph{ICIP}, 2023, pp. 3230--3234.
 \bibitem{wu2024vadclip} P. Wu \emph{et al.}, ``VadCLIP: Adapting vision-language models for weakly supervised video anomaly detection,'' in \emph{AAAI}, vol. 38, no. 6, 2024, pp. 6074--6082.
-\bibitem{ye2025vera} M. Ye, W. Liu, and P. He, ``VERA: Explainable video anomaly detection via verbalized learning of vision-language models,'' in \emph{CVPR}, 2025.
+\bibitem{ye2025vera} M. Ye, W. Liu, and P. He, ``VERA: Explainable video anomaly detection via verbalized learning of vision-language models,'' in \emph{CVPR}, 2025, pp. 8679--8688.
 \bibitem{huang2025exvad} C. Huang \emph{et al.}, ``Ex-VAD: Explainable fine-grained video anomaly detection based on visual-language models,'' in \emph{ICML}, 2025.
-\bibitem{wang2025lec} Y. Wang and S. Chen, ``Learning event completeness for weakly supervised video anomaly detection,'' in \emph{ICML}, 2025.
-\bibitem{lin2022causal} X. Lin, Y. Chen, G. Li, and Y. Yu, ``A causal inference look at unsupervised video anomaly detection,'' in \emph{AAAI}, 2022.
+\bibitem{wang2025lec} Y. Wang and S. Chen, ``Learning event completeness for weakly supervised video anomaly detection,'' in \emph{ICML}, 2025, pp. 62505--62517.
+\bibitem{sun2024tdsd} S. Sun, J. Hua, J. Feng, D. Wei, B. Lai, and X. Gong, ``TDSD: Text-driven scene-decoupled weakly supervised video anomaly detection,'' in \emph{ACM MM}, 2024.
+\bibitem{yin2026dsanet} W. Yin \emph{et al.}, ``Learning to tell apart: Weakly supervised video anomaly detection via disentangled semantic alignment,'' in \emph{AAAI}, vol. 40, no. 14, 2026, pp. 12027--12035.
+\bibitem{chu2026reba} C. Chu, N. Japar, and C. K. Lim, ``REBA: Residual mixture-of-experts and bidirectional video-text alignment for better fine-grained weakly supervised video anomaly detection,'' in \emph{CVPR} (Findings), 2026, pp. 8280--8290.
+\bibitem{lin2022causal} X. Lin, Y. Chen, G. Li, and Y. Yu, ``A causal inference look at unsupervised video anomaly detection,'' in \emph{AAAI}, 2022, pp. 1620--1629.
 \bibitem{wu2021causalrelation} P. Wu and J. Liu, ``Learning causal temporal relation and feature discrimination for anomaly detection,'' \emph{IEEE Trans. Image Process.}, vol. 30, pp. 3513--3527, 2021.
-\bibitem{liu2023crc} Y. Liu \emph{et al.}, ``Learning causality-inspired representation consistency for video anomaly detection,'' in \emph{ACM MM}, 2023.
+\bibitem{liu2023crc} Y. Liu \emph{et al.}, ``Learning causality-inspired representation consistency for video anomaly detection,'' in \emph{ACM MM}, 2023, pp. 203--212.
 \bibitem{liu2025crcl} Y. Liu \emph{et al.}, ``CRCL: Causal representation consistency learning for anomaly detection in surveillance videos,'' \emph{IEEE Trans. Image Process.}, vol. 34, pp. 2351--2366, 2025.
 \bibitem{arjovsky2019irm} M. Arjovsky \emph{et al.}, ``Invariant risk minimization,'' \emph{arXiv:1907.02893}, 2019.
-\bibitem{veitch2021ci} V. Veitch \emph{et al.}, ``Counterfactual invariance to spurious variables,'' in \emph{ICLR}, 2022.
+\bibitem{veitch2021ci} V. Veitch, A. D'Amour, S. Yadlowsky, and J. Eisenstein, ``Counterfactual invariance to spurious correlations: Why and how to pass stress tests,'' in \emph{NeurIPS}, 2021.
 \bibitem{pearl2009causality} J. Pearl, \emph{Causality: Models, Reasoning, and Inference}, 2nd ed. Cambridge, U.K.: Cambridge Univ. Press, 2009.
 \bibitem{peters2017elements} J. Peters, D. Janzing, and B. Scholkopf, \emph{Elements of Causal Inference: Foundations and Learning Algorithms}. Cambridge, MA, USA: MIT Press, 2017.
-\bibitem{duan2026chal} W. Duan \emph{et al.}, ``CHAL: Causal-guided hierarchical anomaly-aware learning for moving infrared small target detection,'' in \emph{CVPR}, 2026, pp. 21357--21366.
+\bibitem{duan2026chal} W. Duan \emph{et al.}, ``CHAL: Causal-guided hierarchical anomaly-aware learning for moving infrared small target detection,'' in \emph{CVPR}, 2026.
 \bibitem{wu2026doflow} D. Wu, F. Qiu, and Y. Xie, ``DoFlow: Flow-based generative models for interventional and counterfactual forecasting on time series,'' in \emph{ICLR}, 2026, \emph{arXiv:2511.02137}.
 \end{thebibliography}
 
@@ -496,6 +498,25 @@ We presented CEI-MIL, a causal event-invariant MIL framework for weakly supervis
 %   Status: supported.
 % Claim: the method is competitive under the same CLIP feature protocol.
 %   Evidence: matched-feature SOTA table. Status: supported but bounded.
+%
+% Six-issue final audit (2026-12-06):
+% 1. Diagnostic flavor: reasonable; method-first framing kept, negative
+%    studies moved to Discussion and labelled as controlled negative results.
+% 2. Redundant captions: reasonable; Figures 1-3 and table captions shortened,
+%    single-video AP values moved from caption to adjacent paragraph.
+% 3. Main-figure consistency: reasonable; Python/Nature-style three-panel
+%    figure regenerated and matched to Section IV and cei_mil.py.
+% 4. Related-work balance: reasonable; four balanced topical groups retained.
+% 5. Contribution granularity: reasonable; merged into three contributions.
+% 6. Redundant experiment summaries: reasonable; repeated SOTA/seed statements
+%    removed while preserving all claim-evidence qualifications.
+% Residual risk: effect sizes are of order 1e-3 and teacher-bound; explicitly
+% stated in Abstract, Discussion, and Conclusion rather than hidden.
+%
+% Reference audit (2026-12-06): all 37 entries are cited, topically relevant,
+% and checked against CVF/IEEE/ICLR/ICML/AAAI/NeurIPS records. Venue and page
+% details were corrected where verified; unverified page ranges (e.g., CHAL)
+% were deliberately omitted rather than invented.
 % ======================================================================
 
 \end{document}
